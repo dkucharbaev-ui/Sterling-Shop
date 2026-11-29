@@ -20,6 +20,7 @@ load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 BOT_USERNAME = os.getenv("BOT_USERNAME", "SterlingStarBot")
 ADMIN_IDS = [int(i.strip()) for i in os.getenv("ADMIN_IDS", "").split(",") if i.strip().isdigit()]
+BOT_VERSION = "2.1.0"  # Для отслеживания деплоев
 
 logging.basicConfig(
     level=logging.INFO,
@@ -200,11 +201,24 @@ async def cmd_orders(message: types.Message):
 # ── Команда /status ──
 @menu_router.message(Command("status"))
 async def cmd_status(message: types.Message):
+    from bot.bot.db import async_session, get_products_by_category
+    vpn_count = 0
+    db_status = "❌ Ошибка"
+    try:
+        async with async_session() as db:
+            prods = await get_products_by_category(db, "vpn")
+            vpn_count = len(prods) if prods else 0
+        db_status = f"✅ OK ({vpn_count} VPN тарифов)"
+    except Exception as e:
+        db_status = f"❌ {e}"
+
     await message.answer(
-        "🟢 <b>Бот работает в штатном режиме</b>\n\n"
-        "⚡ <b>Платёжные шлюзы:</b> CryptoBot & Lava Pay (подключены)\n"
-        "⭐ <b>Курс:</b> 1.65₽ за 1 звезду\n"
-        "📦 <b>Доставка звёзд:</b> активна",
+        f"🟢 <b>Бот работает в штатном режиме</b>\n\n"
+        f"🔖 <b>Версия:</b> {BOT_VERSION}\n"
+        f"🗄 <b>База данных:</b> {db_status}\n"
+        f"⚡ <b>Платёжные шлюзы:</b> CryptoBot & Lava Pay (подключены)\n"
+        f"⭐ <b>Курс:</b> 1.65₽ за 1 звезду\n"
+        f"📦 <b>Доставка звёзд:</b> активна",
         parse_mode=ParseMode.HTML,
         disable_web_page_preview=True,
     )
@@ -251,7 +265,7 @@ async def main():
     # 3. Сброс зависших вебхуков
     await bot.delete_webhook(drop_pending_updates=True)
     me = await bot.get_me()
-    logger.info(f"Бот запущен: @{me.username} (ID: {me.id})")
+    logger.info(f"Бот запущен: @{me.username} (ID: {me.id}), версия {BOT_VERSION}")
 
     try:
         await dp.start_polling(bot, polling_timeout=20)
