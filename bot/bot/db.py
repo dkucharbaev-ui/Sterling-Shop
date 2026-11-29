@@ -17,7 +17,12 @@ from app.models.settings import CurrencyRate, SystemSetting
 DB_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "psycho_stars.db")
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{DB_PATH}")
 
-engine = create_async_engine(DATABASE_URL, echo=False)
+engine = create_async_engine(
+    DATABASE_URL,
+    echo=False,
+    pool_pre_ping=True,
+    connect_args={"check_same_thread": False},
+)
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

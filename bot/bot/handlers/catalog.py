@@ -1,5 +1,6 @@
 import re
 import uuid
+import logging
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
 from aiogram import Router, types, F
@@ -22,6 +23,7 @@ from app.payments.service import payment_service, get_payment_provider
 from app.fulfillment.service import fulfillment_service
 from app.config import get_settings
 
+logger = logging.getLogger("psycho_bot.catalog")
 settings = get_settings()
 router = Router()
 
@@ -88,19 +90,61 @@ async def cancel_flow(cb: types.CallbackQuery, state: FSMContext):
     )
 
 
+# ── Захардкоженный fallback-каталог VPN ──
+# Если база данных по какой-то причине не отдаёт товары,
+# бот ВСЁ РАВНО покажет кнопки с тарифами.
+HARDCODED_VPN = [
+    {"sku": "vpn-1m",  "name": "VPN 1 месяц",          "price": "199"},
+    {"sku": "vpn-3m",  "name": "VPN 3 месяца",         "price": "499"},
+    {"sku": "vpn-6m",  "name": "VPN 6 месяцев",        "price": "899"},
+    {"sku": "vpn-12m", "name": "VPN 12 месяцев (год)",  "price": "1499"},
+]
+
+
+def _hardcoded_vpn_kb() -> InlineKeyboardMarkup:
+    """Клавиатура из захардкоженных тарифов — последний рубеж защиты."""
+    rows = []
+    for v in HARDCODED_VPN:
+        rows.append([InlineKeyboardButton(
+            text=f"🛡 {v['name']} — {v['price']}₽",
+            callback_data=f"prod:{v['sku']}",
+        )])
+    rows.append([InlineKeyboardButton(text="⬅️ Главное меню", callback_data="main_menu")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 # ── Каталог ──
 async def _load_vpn_products():
-    async with async_session() as db:
-        products = await get_products_by_category(db, "vpn")
-    if not products:
+    """Загрузка VPN-товаров с тройной защитой: БД → init_db + повтор → hardcoded."""
+    try:
+        async with async_session() as db:
+            products = await get_products_by_category(db, "vpn")
+        if products:
+            logger.info(f"Каталог VPN загружен из БД: {len(products)} товар(ов)")
+            return products
+    except Exception as e:
+        logger.error(f"Ошибка при первой загрузке каталога VPN: {e}")
+
+    # Попытка 2: пересоздать/починить БД и загрузить снова
+    logger.warning("Товары VPN не найдены в БД, запускаем init_db()...")
+    try:
         from bot.bot.db import init_db
         await init_db()
         async with async_session() as db:
             products = await get_products_by_category(db, "vpn")
-    return products
+        if products:
+            logger.info(f"Каталог VPN восстановлен после init_db: {len(products)} товар(ов)")
+            return products
+    except Exception as e:
+        logger.error(f"Ошибка при повторной загрузке каталога VPN: {e}")
+
+    logger.error("КРИТИЧЕСКАЯ ОШИБКА: не удалось загрузить каталог VPN из БД, используем hardcoded fallback")
+    return None  # вернём None — вызывающий код подставит hardcoded клавиатуру
 
 
 def _build_vpn_catalog_kb(products) -> InlineKeyboardMarkup:
+    if not products:
+        return _hardcoded_vpn_kb()
     rows = []
     for p in products:
         price = calc_product_price(p, p.default_quantity)
