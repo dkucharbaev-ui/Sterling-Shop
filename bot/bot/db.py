@@ -76,6 +76,8 @@ async def init_db():
             )
             db.add(vpn_cat)
             await db.flush()
+        elif not vpn_cat.is_active:
+            vpn_cat.is_active = True
 
         # Проверяем товары VPN
         vpn_products = [
@@ -102,6 +104,8 @@ async def init_db():
                     is_active=True,
                     sort_order=idx,
                 ))
+            elif not existing_prod.is_active:
+                existing_prod.is_active = True
 
         await db.commit()
         print("✅ База данных инициализирована и каталоги обновлены")

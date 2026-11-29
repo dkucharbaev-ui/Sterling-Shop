@@ -89,58 +89,65 @@ async def cancel_flow(cb: types.CallbackQuery, state: FSMContext):
 
 
 # ── Каталог ──
-@router.callback_query(F.data == "catalog")
-async def show_catalog_cb(cb: types.CallbackQuery, state: FSMContext):
-    await state.clear()
+async def _load_vpn_products():
     async with async_session() as db:
         products = await get_products_by_category(db, "vpn")
-        if not products:
-            from bot.bot.db import init_db
-            await init_db()
+    if not products:
+        from bot.bot.db import init_db
+        await init_db()
+        async with async_session() as db:
             products = await get_products_by_category(db, "vpn")
+    return products
+
+
+def _build_vpn_catalog_kb(products) -> InlineKeyboardMarkup:
     rows = []
     for p in products:
         price = calc_product_price(p, p.default_quantity)
         label = f"🛡 {p.name} — {price}₽"
         rows.append([InlineKeyboardButton(text=label, callback_data=f"prod:{p.sku}")])
     rows.append([InlineKeyboardButton(text="⬅️ Главное меню", callback_data="main_menu")])
-    kb = InlineKeyboardMarkup(inline_keyboard=rows)
-    await cb.message.edit_text(
-        "🛡 <b>Тарифы VPN:</b>\n\n"
-        "⚡ <b>Высокая скорость:</b> YouTube 4K, соцсети, стриминг без ограничений\n"
-        "🔒 <b>Безопасность:</b> надёжное шифрование, строгий No-Logs\n"
-        "📱 <b>Все устройства:</b> iOS, Android, Windows, macOS, Smart TV\n"
-        "🌍 <b>Трафик:</b> безлимитный на всех тарифах\n\n"
-        "Выберите желаемый период подписки 👇",
-        reply_markup=kb,
-        parse_mode="HTML",
-    )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+VPN_CATALOG_TEXT = (
+    "🛡 <b>Тарифы VPN:</b>\n\n"
+    "⚡ <b>Высокая скорость:</b> YouTube 4K, соцсети, стриминг без ограничений\n"
+    "🔒 <b>Безопасность:</b> надёжное шифрование, строгий No-Logs\n"
+    "📱 <b>Все устройства:</b> iOS, Android, Windows, macOS, Smart TV\n"
+    "🌍 <b>Трафик:</b> безлимитный на всех тарифах\n\n"
+    "Выберите желаемый период подписки 👇"
+)
+
+
+@router.callback_query(F.data == "catalog")
+async def show_catalog_cb(cb: types.CallbackQuery, state: FSMContext):
+    await state.clear()
+    await cb.answer()
+    products = await _load_vpn_products()
+    kb = _build_vpn_catalog_kb(products)
+    try:
+        await cb.message.edit_text(
+            VPN_CATALOG_TEXT,
+            reply_markup=kb,
+            parse_mode="HTML",
+        )
+    except Exception:
+        await cb.message.answer(
+            VPN_CATALOG_TEXT,
+            reply_markup=kb,
+            parse_mode="HTML",
+        )
     await state.set_state(OrderFlow.choosing_product)
 
 
 @router.message(Command("catalog"))
 async def cmd_catalog(message: types.Message, state: FSMContext):
     await state.clear()
-    async with async_session() as db:
-        products = await get_products_by_category(db, "vpn")
-        if not products:
-            from bot.bot.db import init_db
-            await init_db()
-            products = await get_products_by_category(db, "vpn")
-    rows = []
-    for p in products:
-        price = calc_product_price(p, p.default_quantity)
-        label = f"🛡 {p.name} — {price}₽"
-        rows.append([InlineKeyboardButton(text=label, callback_data=f"prod:{p.sku}")])
-    rows.append([InlineKeyboardButton(text="⬅️ Главное меню", callback_data="main_menu")])
-    kb = InlineKeyboardMarkup(inline_keyboard=rows)
+    products = await _load_vpn_products()
+    kb = _build_vpn_catalog_kb(products)
     await message.answer(
-        "🛡 <b>Тарифы VPN:</b>\n\n"
-        "⚡ <b>Высокая скорость:</b> YouTube 4K, соцсети, стриминг без ограничений\n"
-        "🔒 <b>Безопасность:</b> надёжное шифрование, строгий No-Logs\n"
-        "📱 <b>Все устройства:</b> iOS, Android, Windows, macOS, Smart TV\n"
-        "🌍 <b>Трафик:</b> безлимитный на всех тарифах\n\n"
-        "Выберите желаемый период подписки 👇",
+        VPN_CATALOG_TEXT,
         reply_markup=kb,
         parse_mode="HTML",
     )
