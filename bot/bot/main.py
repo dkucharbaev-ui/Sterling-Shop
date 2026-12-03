@@ -63,7 +63,7 @@ async def cmd_start(message: types.Message, state: FSMContext):
         f"⚡ <b>Скорость:</b> безлимитный трафик, YouTube 4K, соцсети\n"
         f"🔒 <b>Приватность:</b> надёжное шифрование, без ведения логов\n"
         f"📱 <b>Совместимость:</b> iOS, Android, Windows, macOS, Smart TV\n"
-        f"💳 <b>Оплата:</b> Карты РФ, СБП (Lava Pay) и Криптовалюта (CryptoBot)\n\n"
+        f"💳 <b>Оплата:</b> Карты РФ, СБП (Platega) и Криптовалюта (CryptoBot)\n\n"
         f"Используя бота, вы принимаете <a href='{TERMS_URL}'>Пользовательское соглашение</a> "
         f"и <a href='{PRIVACY_URL}'>Политику конфиденциальности</a>.\n\n"
         f"Нажмите кнопку ниже, чтобы выбрать тариф 👇",
@@ -216,7 +216,7 @@ async def cmd_status(message: types.Message):
         f"🟢 <b>Бот работает в штатном режиме</b>\n\n"
         f"🔖 <b>Версия:</b> {BOT_VERSION}\n"
         f"🗄 <b>База данных:</b> {db_status}\n"
-        f"⚡ <b>Платёжные шлюзы:</b> CryptoBot & Lava Pay (подключены)\n"
+        f"⚡ <b>Платёжные шлюзы:</b> CryptoBot & Platega (подключены)\n"
         f"⭐ <b>Курс:</b> 1.65₽ за 1 звезду\n"
         f"📦 <b>Доставка звёзд:</b> активна",
         parse_mode=ParseMode.HTML,

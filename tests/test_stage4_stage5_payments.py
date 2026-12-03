@@ -16,6 +16,7 @@ from app.models.order import Order, OrderStatus, PaymentProviderType, PaymentTra
 from app.models.user import User
 from app.payments.cryptobot import CryptoBotProvider
 from app.payments.lavapay import LavaPayProvider
+from app.payments.platega import PlategaProvider
 from app.payments.service import payment_service
 
 
@@ -84,6 +85,42 @@ async def test_lavapay_signature_verification():
     assert res.provider_tx_id == "lava_inv_5544"
     assert res.status == "PAID"
     assert res.paid_amount == Decimal("750.50")
+
+
+@pytest.mark.asyncio
+async def test_platega_webhook_verification():
+    merchant_id = "b787fb4d-aac9-4c43-8257-d74dc9476bf2"
+    secret_key = "test_platega_secret"
+    provider = PlategaProvider(merchant_id=merchant_id, secret_key=secret_key)
+
+    order_uuid = str(uuid.uuid4())
+    tx_uuid = str(uuid.uuid4())
+    payload = {
+        "id": tx_uuid,
+        "amount": 499.0,
+        "currency": "RUB",
+        "status": "CONFIRMED",
+        "paymentMethod": 2,
+        "payload": order_uuid,
+    }
+    raw_body = json.dumps(payload).encode("utf-8")
+
+    res = await provider.verify_webhook(
+        {"X-MerchantId": merchant_id, "X-Secret": secret_key},
+        raw_body,
+    )
+    assert res.is_valid is True
+    assert res.order_id == order_uuid
+    assert res.provider_tx_id == tx_uuid
+    assert res.status == "PAID"
+    assert res.paid_amount == Decimal("499.0")
+    assert res.paid_currency == "RUB"
+
+    res_bad = await provider.verify_webhook(
+        {"X-MerchantId": merchant_id, "X-Secret": "wrong_secret"},
+        raw_body,
+    )
+    assert res_bad.is_valid is False
 
 
 @pytest.mark.asyncio

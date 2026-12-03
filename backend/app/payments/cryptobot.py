@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import json
 from decimal import Decimal
-from typing import Dict
+from typing import Any, Dict, Optional
 import httpx
 
 from app.config import get_settings
@@ -35,6 +35,7 @@ class CryptoBotProvider(PaymentProvider):
         amount: Decimal,
         currency: str,
         description: str,
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> PaymentInvoiceResult:
         """
         Calls Crypto Pay API createInvoice endpoint.

@@ -9,6 +9,7 @@ from app.models.order import Order, OrderStatus, PaymentProviderType, PaymentTra
 from app.payments.base import PaymentProvider, WebhookVerificationResult
 from app.payments.cryptobot import CryptoBotProvider
 from app.payments.lavapay import LavaPayProvider
+from app.payments.platega import PlategaProvider
 from app.services.order_service import order_service
 
 
@@ -17,6 +18,8 @@ def get_payment_provider(provider_type: PaymentProviderType) -> PaymentProvider:
         return CryptoBotProvider()
     elif provider_type == PaymentProviderType.LAVAPAY:
         return LavaPayProvider()
+    elif provider_type == PaymentProviderType.PLATEGA:
+        return PlategaProvider()
     raise ValueError(f"Unsupported payment provider: {provider_type}")
 
 
@@ -31,7 +34,7 @@ class PaymentService:
         Returns (invoice_id, payment_url).
         """
         provider = get_payment_provider(order.payment_provider)
-        desc = f"Заказ #{order.order_number} в Psycho Stars"
+        desc = f"Заказ #{order.order_number} в Sterling Shop"
 
         result = await provider.create_invoice(
             order_id=str(order.id),
@@ -39,6 +42,10 @@ class PaymentService:
             amount=Decimal(str(order.fiat_amount)),
             currency=order.fiat_currency,
             description=desc,
+            metadata={
+                "user_id": order.user_id,
+                "username": order.recipient_username,
+            },
         )
 
         order.payment_invoice_id = result.invoice_id
@@ -98,18 +105,28 @@ class PaymentService:
             )
             return True  # Acknowledge receipt safely
 
-        # Look up order by ID or order_id
-        try:
-            order_uuid = uuid.UUID(verify_result.order_id)
-        except ValueError:
-            logger.error("invalid_order_id_in_webhook", order_id=verify_result.order_id)
-            return False
+        # Look up order by ID or fallback to payment_invoice_id
+        order = None
+        if verify_result.order_id:
+            try:
+                order_uuid = uuid.UUID(verify_result.order_id)
+                order_query = select(Order).where(Order.id == order_uuid).with_for_update()
+                order = (await db.execute(order_query)).scalar_one_or_none()
+            except ValueError:
+                logger.warning("invalid_order_id_in_webhook", order_id=verify_result.order_id)
 
-        # Row lock using with_for_update
-        order_query = select(Order).where(Order.id == order_uuid).with_for_update()
-        order = (await db.execute(order_query)).scalar_one_or_none()
+        if not order and verify_result.provider_tx_id:
+            order_query = select(Order).where(
+                Order.payment_invoice_id == verify_result.provider_tx_id
+            ).with_for_update()
+            order = (await db.execute(order_query)).scalar_one_or_none()
+
         if not order:
-            logger.error("order_not_found_for_webhook", order_id=str(order_uuid))
+            logger.error(
+                "order_not_found_for_webhook",
+                order_id=verify_result.order_id,
+                provider_tx_id=verify_result.provider_tx_id,
+            )
             return False
 
         # Log incoming payment transaction

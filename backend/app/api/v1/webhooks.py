@@ -60,3 +60,29 @@ async def lavapay_webhook(
         return {"ok": False, "detail": "Invalid signature or payload"}
 
     return {"ok": True}
+
+
+@router.post("/platega")
+async def platega_webhook(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Webhook handler for Platega payments.
+    Verifies X-MerchantId and X-Secret headers on incoming POST request.
+    """
+    raw_body = await request.body()
+    headers = dict(request.headers)
+
+    success = await payment_service.process_webhook(
+        provider_type=PaymentProviderType.PLATEGA,
+        headers=headers,
+        raw_body=raw_body,
+        db=db,
+    )
+
+    if not success:
+        logger.warning("platega_webhook_rejected")
+        return {"ok": False, "detail": "Invalid credentials or payload"}
+
+    return {"ok": True}

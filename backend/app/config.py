@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     LAVAPAY_SHOP_ID: str = ""
     LAVAPAY_SECRET_KEY: str = ""
     LAVAPAY_ADDITIONAL_KEY: str = ""
+    PLATEGA_MERCHANT_ID: str = ""
+    PLATEGA_SECRET_KEY: str = ""
+    PLATEGA_BASE_URL: str = "https://api.payplatform.cc"
 
     # TON & Fragment Fulfillment
     TON_NETWORK: str = "testnet"  # mainnet | testnet

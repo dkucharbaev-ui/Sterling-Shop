@@ -41,6 +41,7 @@ class PaymentProvider(ABC):
         amount: Decimal,
         currency: str,
         description: str,
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> PaymentInvoiceResult:
         """Creates an invoice with the payment provider"""
         pass

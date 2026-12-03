@@ -437,7 +437,7 @@ async def process_valid_recipient(clean_username: str, target_message, state: FS
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="🤖 CryptoBot (криптовалюта)", callback_data=f"pay:CRYPTOBOT:{pid}")],
-            [InlineKeyboardButton(text="💳 Lava Pay (карта РФ / СБП)", callback_data=f"pay:LAVAPAY:{pid}")],
+            [InlineKeyboardButton(text="💳 Platega (СБП / карты РФ)", callback_data=f"pay:PLATEGA:{pid}")],
             [InlineKeyboardButton(text="❌ Отмена", callback_data="cancel")],
         ]
     )
@@ -459,13 +459,20 @@ async def process_valid_recipient(clean_username: str, target_message, state: FS
     await state.set_state(OrderFlow.choosing_payment)
 
 
+PROVIDER_LABELS = {
+    "CRYPTOBOT": "CryptoBot (криптовалюта)",
+    "PLATEGA": "Platega (СБП / карты РФ)",
+    "LAVAPAY": "Lava Pay (карты РФ / СБП)",
+}
+
+
 # ── Выбор способа оплаты → Экран подтверждения ──
 @router.callback_query(F.data.startswith("pay:"))
 async def select_payment_method(cb: types.CallbackQuery, state: FSMContext):
     parts = cb.data.split(":")
     provider_str = parts[1]
     pid = parts[2] if len(parts) > 2 else ""
-    provider_label = "CryptoBot (криптовалюта)" if provider_str == "CRYPTOBOT" else "Lava Pay (карты РФ / СБП)"
+    provider_label = PROVIDER_LABELS.get(provider_str, provider_str)
     data = await state.get_data()
     if not pid:
         pid = data.get("product_id", "")
@@ -502,7 +509,11 @@ async def confirm_order(cb: types.CallbackQuery, state: FSMContext):
     provider_str = parts[1]
     pid = parts[2] if len(parts) > 2 else None
     provider = PaymentProviderType(provider_str)
-    provider_label = "CryptoBot" if provider == PaymentProviderType.CRYPTOBOT else "Lava Pay"
+    provider_label = {
+        PaymentProviderType.CRYPTOBOT: "CryptoBot",
+        PaymentProviderType.PLATEGA: "Platega",
+        PaymentProviderType.LAVAPAY: "Lava Pay",
+    }.get(provider, provider.value)
     data = await state.get_data()
     if not pid:
         pid = data.get("product_id")
