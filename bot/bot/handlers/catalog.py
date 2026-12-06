@@ -437,7 +437,7 @@ async def process_valid_recipient(clean_username: str, target_message, state: FS
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="🤖 CryptoBot (криптовалюта)", callback_data=f"pay:CRYPTOBOT:{pid}")],
-            [InlineKeyboardButton(text="💳 Platega (СБП / карты РФ)", callback_data=f"pay:PLATEGA:{pid}")],
+            [InlineKeyboardButton(text="💳 Lava Pay (карта РФ / СБП)", callback_data=f"pay:LAVAPAY:{pid}")],
             [InlineKeyboardButton(text="❌ Отмена", callback_data="cancel")],
         ]
     )
