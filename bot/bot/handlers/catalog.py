@@ -3,6 +3,7 @@ import uuid
 import logging
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
+from sqlalchemy import update
 from aiogram import Router, types, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -437,6 +438,8 @@ async def process_valid_recipient(clean_username: str, target_message, state: FS
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="🤖 CryptoBot (криптовалюта)", callback_data=f"pay:CRYPTOBOT:{pid}")],
+            *([[InlineKeyboardButton(text="Coinso · криптовалюта", callback_data=f"pay:COINSO:{pid}")]]
+              if settings.COINSO_PROJECT_ID and settings.COINSO_SECRET_KEY and price >= Decimal("100") else []),
             [InlineKeyboardButton(text="💳 Lava Pay (карта РФ / СБП)", callback_data=f"pay:LAVAPAY:{pid}")],
             [InlineKeyboardButton(text="❌ Отмена", callback_data="cancel")],
         ]
@@ -460,6 +463,7 @@ async def process_valid_recipient(clean_username: str, target_message, state: FS
 
 
 PROVIDER_LABELS = {
+    "COINSO": "Coinso (криптовалюта)",
     "CRYPTOBOT": "CryptoBot (криптовалюта)",
     "PLATEGA": "Platega (СБП / карты РФ)",
     "LAVAPAY": "Lava Pay (карты РФ / СБП)",
@@ -510,6 +514,7 @@ async def confirm_order(cb: types.CallbackQuery, state: FSMContext):
     pid = parts[2] if len(parts) > 2 else None
     provider = PaymentProviderType(provider_str)
     provider_label = {
+        PaymentProviderType.COINSO: "Coinso",
         PaymentProviderType.CRYPTOBOT: "CryptoBot",
         PaymentProviderType.PLATEGA: "Platega",
         PaymentProviderType.LAVAPAY: "Lava Pay",
@@ -638,7 +643,7 @@ async def check_order_status(cb: types.CallbackQuery):
 
     async with async_session() as db:
         order = await get_order_by_id(db, order_id)
-        if not order:
+        if not order or order.user_id != cb.from_user.id:
             await cb.answer("❌ Заказ не найден", show_alert=True)
             return
 
@@ -656,7 +661,17 @@ async def check_order_status(cb: types.CallbackQuery):
 
         if status_res.is_paid:
             # Оплата подтверждена! Запускаем доставку
-            order.status = OrderStatus.PAID
+            if order.payment_provider == PaymentProviderType.COINSO:
+                if ((status_res.raw_response or {}).get("custom") != str(order.id)
+                        or status_res.paid_amount != order.fiat_amount):
+                    await cb.answer("Данные платежа не совпали с заказом", show_alert=True)
+                    return
+            claimed = await db.execute(update(Order).where(
+                Order.id == order.id, Order.status == OrderStatus.AWAITING_PAYMENT
+            ).values(status=OrderStatus.PAID))
+            if claimed.rowcount != 1:
+                await cb.answer("Заказ уже обработан или закрыт", show_alert=True)
+                return
             await db.commit()
 
             success = await fulfillment_service.execute_order_fulfillment(db, order)

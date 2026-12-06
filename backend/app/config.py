@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     # Payment Gateways
     CRYPTOBOT_API_TOKEN: str = ""
     CRYPTOBOT_NETWORK: str = "testnet"  # mainnet | testnet
+    COINSO_PROJECT_ID: int = 0
+    COINSO_SECRET_KEY: str = ""
     LAVAPAY_SHOP_ID: str = ""
     LAVAPAY_SECRET_KEY: str = ""
     LAVAPAY_ADDITIONAL_KEY: str = ""

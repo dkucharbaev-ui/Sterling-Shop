@@ -33,6 +33,7 @@ class OrderStatus(str, enum.Enum):
 
 class PaymentProviderType(str, enum.Enum):
     CRYPTOBOT = "CRYPTOBOT"
+    COINSO = "COINSO"
     LAVAPAY = "LAVAPAY"
     PLATEGA = "PLATEGA"
     MOCK = "MOCK"
