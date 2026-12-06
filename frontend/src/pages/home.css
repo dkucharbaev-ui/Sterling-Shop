@@ -1,0 +1,288 @@
+.sterling-shell {
+  --sterling-black: #010207;
+  --sterling-midnight: #0e162b;
+  --sterling-navy: #192039;
+  --sterling-deep: #2c4d84;
+  --sterling-royal: #4773c3;
+  --sterling-electric: #5f93ea;
+  --sterling-soft: #7aa6f0;
+  --sterling-ice: #fdfefe;
+  --sterling-white: #e5edf8;
+  --sterling-silver: #b8c8e0;
+  --sterling-inline: clamp(20px, 6vw, 36px);
+  --sterling-top: max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
+  --sterling-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--sterling-ice);
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 50% 45%, var(--sterling-navy), var(--sterling-black) 72%);
+}
+
+.sterling-home {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 480px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(20px + var(--sterling-top)) var(--sterling-inline)
+    calc(12px + var(--sterling-bottom));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.sterling-home__scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #192543;
+}
+
+.sterling-home__gradient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sterling-home__art {
+  position: absolute;
+  inset: max(31%, calc(220px + var(--sterling-top))) 0 16%;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 52% 53% at 52% 50%, #000 41%, transparent 97%);
+  mask-image: radial-gradient(ellipse 52% 53% at 52% 50%, #000 41%, transparent 97%);
+  mix-blend-mode: screen;
+}
+
+.sterling-home__art img {
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  width: min(243%, 1040px);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -45%);
+}
+
+.sterling-home__header {
+  margin-inline-start: calc(20px - var(--sterling-inline));
+  color: var(--sterling-ice);
+}
+
+.sterling-home__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+
+.sterling-home__mark {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid #4773c366;
+  border-radius: 10px;
+  background: var(--sterling-royal);
+}
+
+.sterling-home__mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sterling-home__intro {
+  margin-top: clamp(30px, 6.4vh, 68px);
+  color: var(--sterling-ice);
+}
+
+.sterling-home__intro h1 {
+  margin: 0;
+  font-family: Unbounded, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(24px, 8.6vw, 45px);
+  font-weight: 600;
+  line-height: .98;
+  letter-spacing: -.05em;
+}
+
+.sterling-home__intro p {
+  margin: 7px 0 0;
+  color: var(--sterling-white);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.sterling-home__actions {
+  display: grid;
+  gap: 9px;
+  margin-inline: -8px;
+  margin-top: auto;
+  padding-top: clamp(135px, 24vh, 236px);
+}
+
+.sterling-home__legal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-inline: calc(8px - var(--sterling-inline));
+  white-space: nowrap;
+  margin-top: 12px;
+  color: var(--sterling-ice);
+  font-size: clamp(9px, 2.95vw, 12px);
+}
+
+.sterling-home__legal a {
+  padding-block: 4px;
+  line-height: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #b8c8e0a6;
+}
+
+@keyframes sterling-home-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sterling-home__intro,
+  .sterling-home__art,
+  .sterling-home__actions {
+    animation: sterling-home-fade-up 580ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+
+  .sterling-home__art {
+    animation-delay: 65ms;
+  }
+
+  .sterling-home__actions {
+    animation-delay: 130ms;
+  }
+}
+
+.sterling-home .sterling-action {
+  display: flex;
+  min-height: 56px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 19px;
+  border-radius: 17px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 660;
+}
+
+.sterling-home .sterling-action--primary {
+  color: var(--sterling-midnight);
+}
+
+.sterling-home .sterling-action--glass {
+  color: var(--sterling-ice);
+}
+
+.sterling-dock {
+  --dock-tab-width: clamp(92px, 27vw, 116px);
+  position: fixed;
+  z-index: 50;
+  width: max-content;
+  bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px)));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.sterling-dock .sterling-bottom-nav {
+  --lg-tab-width: var(--dock-tab-width);
+}
+
+.sterling-bottom-nav .lg-tab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sterling-shell .sterling-action:focus-visible {
+  outline: 2px solid #fdfefe;
+  outline-offset: 3px;
+}
+
+@media (min-width: 540px) {
+  .sterling-home__scene {
+    border-inline: 1px solid #7aa6f02e;
+  }
+}
+
+@media (max-height: 650px) {
+  .sterling-home__intro {
+    margin-top: 21px;
+  }
+
+  .sterling-home__intro h1 {
+    font-size: clamp(23px, 8vw, 37px);
+  }
+
+  .sterling-home__actions {
+    padding-top: 112px;
+  }
+
+  .sterling-home .sterling-action {
+    min-height: 52px;
+  }
+
+  .sterling-home__art img { width: min(206%, 790px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sterling-shell * {
+    transition: none;
+  }
+}
+@font-face {
+  font-family: Unbounded;
+  src: url('../assets/fonts/unbounded-600-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Unbounded;
+  src: url('../assets/fonts/unbounded-600-cyrillic.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+
+/* The filtered icon copy sits above the lens paint while the tab is held. */
+.sterling-bottom-nav[data-lifted] {
+  --lg-lens: rgb(207 219 243 / 62%);
+}
+
+.sterling-bottom-nav[data-lifted] .lg-tab-lensed {
+  z-index: 3;
+  color: #192543;
+  pointer-events: none;
+}
+
+.sterling-bottom-nav[data-lifted] .lg-tab-row {
+  color: #192543;
+}

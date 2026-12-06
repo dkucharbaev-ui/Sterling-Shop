@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.logger import logger
 from app.models.order import Order, OrderStatus, PaymentProviderType, PaymentTransaction
 from app.payments.base import PaymentProvider, WebhookVerificationResult
+from app.payments.coinso import CoinsoProvider
 from app.payments.cryptobot import CryptoBotProvider
 from app.payments.lavapay import LavaPayProvider
 from app.payments.platega import PlategaProvider
@@ -14,6 +15,8 @@ from app.services.order_service import order_service
 
 
 def get_payment_provider(provider_type: PaymentProviderType) -> PaymentProvider:
+    if provider_type == PaymentProviderType.COINSO:
+        return CoinsoProvider()
     if provider_type == PaymentProviderType.CRYPTOBOT:
         return CryptoBotProvider()
     elif provider_type == PaymentProviderType.LAVAPAY:

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { ru } from './i18n/ru';
+import sterlingGradient from './assets/sterling-gradient.svg';
+import { Button, SegmentedControl, TabBar } from 'glisse';
+import { useState, useEffect } from 'react';
 import { useTelegram } from './hooks/useTelegram';
 import { api } from './api/client';
 import { Category, Product, User } from './types';
@@ -9,35 +10,67 @@ import { Checkout } from './pages/Checkout';
 import { Orders } from './pages/Orders';
 import { Support } from './pages/Support';
 import { Admin } from './pages/Admin';
+import { Home } from './pages/Home';
+import { Profile } from './pages/Profile';
+import './pages/purchase.css';
 
-import {
-  Star,
-  ShieldCheck,
-  Zap,
-  ShoppingCart,
-  MessageCircle,
-  RefreshCw,
-  Shield,
-  HelpCircle,
-  Gift,
-} from 'lucide-react';
+import { ChevronLeft, ShieldCheck, ArrowUpRight, UserRound } from 'lucide-react';
+
+import bannerImage from './assets/sterling-channel.jpg';
+
+const navigation = [
+  { value: 'telegram', label: 'Telegram', icon: (
+    <svg viewBox="3.7 5.6 15.4 14.2" fill="currentColor" aria-hidden="true">
+      <path d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+    </svg>
+  ) },
+  { value: 'vpn', icon: <ShieldCheck aria-hidden="true" />, label: 'VPN' },
+  { value: 'profile', icon: <UserRound aria-hidden="true" />, label: 'Профиль' },
+];
+type TelegramTab = 'stars' | 'premium';
+type Tab = 'home' | TelegramTab | 'vpn' | 'profile' | 'admin' | 'checkout';
+
+const VPN_BOT_URL = 'https://t.me/SterlingStarBot';
 
 export default function App() {
-  const { tg, initData, isDark, haptic, hapticNotification, openLink } = useTelegram();
+  const { initData, user: telegramUser, ready, haptic, hapticNotification, openLink } = useTelegram();
 
-  const [activeTab, setActiveTab] = useState<'home' | 'stars' | 'premium' | 'checkout' | 'orders' | 'support' | 'admin'>('home');
+  const [activeTab, setActiveTab] = useState<Tab>('home');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [telegramTab, setTelegramTab] = useState<TelegramTab>('stars');
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [checkoutQuantity, setCheckoutQuantity] = useState<number>(100);
 
+  const [checkoutOrigin, setCheckoutOrigin] = useState<TelegramTab | 'profile'>('stars');
+
+  const isHome = activeTab === 'home';
+  const isTelegram = activeTab === 'stars' || activeTab === 'premium';
+  const section = activeTab === 'checkout' ? checkoutOrigin : activeTab;
+  const profileSelected = section === 'profile' || section === 'admin';
+  const account = telegramUser && currentUser?.id === telegramUser.id
+    ? { ...currentUser, ...telegramUser }
+    : telegramUser ?? (initData ? currentUser : null);
+
+  const navigate = (tab: Tab) => {
+    haptic(tab === 'admin' ? 'medium' : 'light');
+    if (tab === 'stars' || tab === 'premium') setTelegramTab(tab);
+    setActiveTab(tab);
+  };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
+
   // Authenticate user via initData and load catalog
   useEffect(() => {
+    if (!ready) return;
+    let active = true;
     const initApp = async () => {
       try {
         if (initData) {
           const authData = await api.authenticate(initData);
-          setCurrentUser(authData.user);
+          if (active) setCurrentUser(authData.user);
         } else {
           // Fallback demo user for browser testing outside Telegram WebApp
           setCurrentUser({
@@ -51,14 +84,15 @@ export default function App() {
         }
 
         const cats = await api.getCatalog();
-        setCategories(cats);
+        if (active) setCategories(cats);
       } catch (e) {
         console.warn('Initialization notice:', e);
       }
     };
 
     initApp();
-  }, [initData]);
+    return () => { active = false; };
+  }, [initData, ready]);
 
   // Extract products
   const starsCategory = categories.find((c) => c.slug === 'stars');
@@ -119,6 +153,7 @@ export default function App() {
   const handleStartStarsCheckout = (productId: string, quantity: number) => {
     setSelectedProduct(defaultStarsProduct);
     setCheckoutQuantity(quantity);
+    setCheckoutOrigin('stars');
     setActiveTab('checkout');
   };
 
@@ -126,231 +161,115 @@ export default function App() {
     const prod = defaultPremiumProducts.find((p) => p.id === productId) || defaultPremiumProducts[0];
     setSelectedProduct(prod);
     setCheckoutQuantity(months);
+    setCheckoutOrigin('premium');
     setActiveTab('checkout');
   };
 
+  if (isHome) {
+    return (
+      <div data-theme="dark" className="sterling-shell">
+        <Home onBuyStars={() => navigate('stars')} onOpenVpn={() => navigate('vpn')} />
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={`min-h-screen ${
-        isDark ? 'bg-[#18222d] text-white' : 'bg-[#f4f4f5] text-slate-900'
-      } p-4 pb-24 font-sans select-none`}
-    >
-      {/* Tab: Home */}
-      {activeTab === 'home' && (
-        <div className="space-y-6">
-          {/* Hero Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 text-white shadow-xl">
-            <div className="relative z-10">
-              <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-amber-300 font-semibold text-xs mb-3">
-                <Zap className="w-3.5 h-3.5 fill-amber-300" />
-                <span>Официальная выдача Fragment / TON</span>
-              </div>
-              <h1 className="text-2xl font-black tracking-tight">{ru.home.bannerTitle}</h1>
-              <p className="mt-1 text-xs text-blue-100 max-w-xs">{ru.home.bannerSubtitle}</p>
-            </div>
-            <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-          </div>
-
-          {/* Quick Categories */}
-          <div>
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-              {ru.home.categoriesTitle}
-            </h2>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => {
-                  haptic('light');
-                  setActiveTab('stars');
-                }}
-                className={`flex flex-col items-start p-5 rounded-2xl transition-all border ${
-                  isDark
-                    ? 'bg-[#212d3b] border-slate-800 hover:border-amber-500/50'
-                    : 'bg-white border-slate-200 shadow-sm hover:border-amber-500/50'
-                }`}
-              >
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center mb-3 text-amber-400">
-                  <Star className="w-6 h-6 fill-amber-400" />
-                </div>
-                <span className="font-bold text-base">{ru.home.starsTitle}</span>
-                <span className="text-xs text-slate-400 mt-1">От 50 до 100 000 звёзд</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  haptic('light');
-                  setActiveTab('premium');
-                }}
-                className={`flex flex-col items-start p-5 rounded-2xl transition-all border ${
-                  isDark
-                    ? 'bg-[#212d3b] border-slate-800 hover:border-purple-500/50'
-                    : 'bg-white border-slate-200 shadow-sm hover:border-purple-500/50'
-                }`}
-              >
-                <div className="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-3 text-purple-400">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <span className="font-bold text-base">{ru.home.premiumTitle}</span>
-                <span className="text-xs text-slate-400 mt-1">3, 6 или 12 месяцев</span>
+    <div data-theme="dark" className="sterling-interior px-4 font-sans select-none">
+      <img className="sterling-interior__backdrop" src={sterlingGradient} alt="" data-glisse-backdrop="" />
+      <main className="sterling-interior__content">
+        {isTelegram && (
+          <>
+          <aside className="sterling-channel" aria-label="Подарки за отзывы">
+            <img src={bannerImage} alt="" />
+            <div className="sterling-channel__copy">
+              <h2>Дарим подарки<br />за отзывы</h2>
+              <button onClick={() => openLink('https://t.me/PsychoSupport?text=' + encodeURIComponent('Хочу оставить отзыв о Sterling Shop.'))}>
+                Оставить отзыв <ArrowUpRight size={14} />
               </button>
             </div>
-          </div>
-
-          {/* Guarantee Perks */}
-          <div className={`p-4 rounded-2xl ${isDark ? 'bg-[#212d3b]' : 'bg-white shadow-sm'}`}>
-            <h3 className="font-bold text-xs flex items-center space-x-2 mb-2 text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Безопасная и быстрая доставка</span>
-            </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Все покупки отправляются напрямую через блокчейн TON и защищённый шлюз. Никаких паролей — только ваш @username.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Tab: Stars */}
-      {activeTab === 'stars' && (
-        <StarsCalculator
-          product={defaultStarsProduct}
-          onProceedToCheckout={handleStartStarsCheckout}
-          haptic={haptic}
-          isDark={isDark}
-        />
-      )}
-
-      {/* Tab: Premium */}
-      {activeTab === 'premium' && (
-        <PremiumPlans
-          products={defaultPremiumProducts}
-          onSelectPlan={handleStartPremiumCheckout}
-          haptic={haptic}
-          isDark={isDark}
-        />
-      )}
-
-      {/* Tab: Checkout */}
-      {activeTab === 'checkout' && selectedProduct && (
-        <Checkout
-          product={selectedProduct}
-          quantity={checkoutQuantity}
-          currentUser={currentUser}
-          onBack={() => setActiveTab('home')}
-          onOrderSuccess={() => setActiveTab('orders')}
-          haptic={haptic}
-          hapticNotification={hapticNotification}
-          openLink={openLink}
-          isDark={isDark}
-        />
-      )}
-
-      {/* Tab: Orders */}
-      {activeTab === 'orders' && (
-        <Orders
-          onRepeatOrder={(prodId, qty) => {
-            const p = defaultPremiumProducts.find((x) => x.id === prodId) || defaultStarsProduct;
-            setSelectedProduct(p);
-            setCheckoutQuantity(qty);
-            setActiveTab('checkout');
-          }}
-          haptic={haptic}
-          openLink={openLink}
-          isDark={isDark}
-        />
-      )}
-
-      {/* Tab: Support */}
-      {activeTab === 'support' && <Support isDark={isDark} haptic={haptic} />}
-
-      {/* Tab: Admin */}
-      {activeTab === 'admin' && (
-        <Admin currentUser={currentUser} isDark={isDark} haptic={haptic} />
-      )}
-
-      {/* Persistent Bottom Floating Navigation Bar */}
-      <nav
-        className={`fixed bottom-0 left-0 right-0 py-2.5 px-4 border-t flex justify-around items-center ${
-          isDark ? 'bg-[#18222d]/95 border-slate-800' : 'bg-white/95 border-slate-200'
-        } backdrop-blur-lg z-50`}
-      >
-        <button
-          onClick={() => {
-            haptic('light');
-            setActiveTab('home');
-          }}
-          className={`flex flex-col items-center text-[10px] font-bold ${
-            activeTab === 'home' ? 'text-blue-500' : 'text-slate-400'
-          }`}
-        >
-          <ShoppingCart className="w-5 h-5 mb-1" />
-          <span>Витрина</span>
-        </button>
-
-        <button
-          onClick={() => {
-            haptic('light');
-            setActiveTab('stars');
-          }}
-          className={`flex flex-col items-center text-[10px] font-bold ${
-            activeTab === 'stars' ? 'text-amber-400' : 'text-slate-400'
-          }`}
-        >
-          <Star className="w-5 h-5 mb-1" />
-          <span>Stars</span>
-        </button>
-
-        <button
-          onClick={() => {
-            haptic('light');
-            setActiveTab('premium');
-          }}
-          className={`flex flex-col items-center text-[10px] font-bold ${
-            activeTab === 'premium' ? 'text-purple-400' : 'text-slate-400'
-          }`}
-        >
-          <ShieldCheck className="w-5 h-5 mb-1" />
-          <span>Premium</span>
-        </button>
-
-        <button
-          onClick={() => {
-            haptic('light');
-            setActiveTab('orders');
-          }}
-          className={`flex flex-col items-center text-[10px] font-bold ${
-            activeTab === 'orders' ? 'text-blue-500' : 'text-slate-400'
-          }`}
-        >
-          <RefreshCw className="w-5 h-5 mb-1" />
-          <span>Заказы</span>
-        </button>
-
-        <button
-          onClick={() => {
-            haptic('light');
-            setActiveTab('support');
-          }}
-          className={`flex flex-col items-center text-[10px] font-bold ${
-            activeTab === 'support' ? 'text-blue-500' : 'text-slate-400'
-          }`}
-        >
-          <HelpCircle className="w-5 h-5 mb-1" />
-          <span>Инфо</span>
-        </button>
-
-        {currentUser?.is_admin && (
-          <button
-            onClick={() => {
-              haptic('medium');
-              setActiveTab('admin');
+          </aside>
+          <SegmentedControl aria-label="Товары Telegram" className="sterling-section-picker"
+            items={[{value: 'stars', label: 'Stars'}, {value: 'premium', label: 'Premium'}]}
+            value={activeTab} onValueChange={value => {
+              if (value === 'stars' || value === 'premium') navigate(value);
             }}
-            className={`flex flex-col items-center text-[10px] font-bold ${
-              activeTab === 'admin' ? 'text-red-500' : 'text-slate-400'
-            }`}
-          >
-            <Shield className="w-5 h-5 mb-1" />
-            <span>Админ</span>
-          </button>
+          />
+          </>
         )}
+        <div key={activeTab} className="sterling-panel-enter">
+          {activeTab === 'stars' && (
+            <StarsCalculator product={defaultStarsProduct} onProceedToCheckout={handleStartStarsCheckout} haptic={haptic} />
+          )}
+          {activeTab === 'premium' && (
+            <PremiumPlans products={defaultPremiumProducts} onSelectPlan={handleStartPremiumCheckout} haptic={haptic} />
+          )}
+          {activeTab === 'vpn' && (
+            <section className="sterling-vpn">
+              <ShieldCheck size={36} aria-hidden="true" />
+              <h1>Подключить VPN</h1>
+              <p>Выбери тариф и оформи подписку в боте Sterling Shop.</p>
+              <Button variant="filled" size="lg" onClick={() => {
+                haptic('light');
+                openLink(VPN_BOT_URL);
+              }}>
+                Открыть бота
+              </Button>
+            </section>
+          )}
+          {activeTab === 'checkout' && selectedProduct && (
+            <Checkout
+              product={selectedProduct}
+              quantity={checkoutQuantity}
+              currentUser={currentUser}
+              onBack={() => navigate(checkoutOrigin)}
+              onOrderSuccess={() => setActiveTab('profile')}
+              haptic={haptic}
+              hapticNotification={hapticNotification}
+              openLink={openLink}
+            />
+          )}
+          {activeTab === 'profile' && (
+            <Profile
+              account={account}
+              authenticated={Boolean(initData && currentUser && currentUser.id === account?.id)}
+              openLink={openLink}
+              support={<Support haptic={haptic} />}
+              onAdmin={currentUser?.is_admin ? () => navigate('admin') : undefined}
+              orders={
+                <Orders
+                  onRepeatOrder={(productId, quantity) => {
+                    const product = defaultPremiumProducts.find((item) => item.id === productId) || defaultStarsProduct;
+                    setSelectedProduct(product);
+                    setCheckoutQuantity(quantity);
+                    setCheckoutOrigin('profile');
+                    setActiveTab('checkout');
+                  }}
+                  haptic={haptic}
+                  openLink={openLink}
+                />
+              }
+            />
+          )}
+          {activeTab === 'admin' && (
+            <div className="space-y-4">
+              <Button icon={<ChevronLeft aria-hidden="true" />} onClick={() => navigate('profile')}>Профиль</Button>
+              <Admin currentUser={currentUser} haptic={haptic} />
+            </div>
+          )}
+        </div>
+      </main>
+
+      <nav className="sterling-dock" aria-label="Навигация магазина">
+        <TabBar
+          aria-label="Товары"
+          className="sterling-bottom-nav"
+          items={navigation}
+          value={profileSelected ? 'profile' : section === 'vpn' ? 'vpn' : 'telegram'}
+          onValueChange={(value) => {
+            if (value === 'telegram') navigate(telegramTab);
+            if (value === 'vpn' || value === 'profile') navigate(value);
+          }}
+        />
       </nav>
     </div>
   );

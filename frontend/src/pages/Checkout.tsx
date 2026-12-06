@@ -1,5 +1,6 @@
+import { Button, Glass, Input, RadioGroup, SegmentedControl } from 'glisse';
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, User as UserIcon, Gift, CheckCircle2, AlertCircle, CreditCard, ChevronLeft, Loader2 } from 'lucide-react';
+import { User as UserIcon, CheckCircle2, AlertCircle, CreditCard, ChevronLeft, Loader2 } from 'lucide-react';
 import { ru } from '../i18n/ru';
 import { api } from '../api/client';
 import { PaymentProvider, Product, User } from '../types';
@@ -13,7 +14,6 @@ interface CheckoutProps {
   haptic: (style: 'light' | 'medium' | 'heavy') => void;
   hapticNotification: (type: 'error' | 'success' | 'warning') => void;
   openLink: (url: string) => void;
-  isDark: boolean;
 }
 
 export const Checkout: React.FC<CheckoutProps> = ({
@@ -25,7 +25,6 @@ export const Checkout: React.FC<CheckoutProps> = ({
   haptic,
   hapticNotification,
   openLink,
-  isDark,
 }) => {
   const [recipientMode, setRecipientMode] = useState<'self' | 'gift'>('self');
   const [recipientUsername, setRecipientUsername] = useState<string>(currentUser?.username || '');
@@ -103,6 +102,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
       return;
     }
 
+    const started = performance.now();
     setSubmitting(true);
     setError(null);
     haptic('heavy');
@@ -121,6 +121,10 @@ export const Checkout: React.FC<CheckoutProps> = ({
 
       // If payment URL returned immediately, open it
       if (order.payment_url) {
+        const remaining = 320 - (performance.now() - started);
+        if (remaining > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          await new Promise(resolve => window.setTimeout(resolve, remaining));
+        }
         openLink(order.payment_url);
       }
       onOrderSuccess(order.id);
@@ -136,78 +140,56 @@ export const Checkout: React.FC<CheckoutProps> = ({
     <div className="space-y-6">
       {/* Back button & Title */}
       <div className="flex items-center space-x-3">
-        <button
+        <Button
           onClick={() => {
             haptic('light');
             onBack();
           }}
-          className={`p-2 rounded-xl ${isDark ? 'bg-[#212d3b] hover:bg-[#283747]' : 'bg-white hover:bg-slate-100 shadow-sm'}`}
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
+          aria-label={ru.common.back}
+          icon={<ChevronLeft aria-hidden="true" />}
+        />
         <h2 className="text-xl font-bold">{ru.checkout.title}</h2>
       </div>
 
       {/* Recipient Selection */}
-      <div className={`p-5 rounded-2xl ${isDark ? 'bg-[#212d3b]' : 'bg-white shadow-sm'} space-y-4`}>
+      <Glass className="p-5 rounded-2xl sterling-glass-card space-y-4" variant="regular">
         <h3 className="font-bold text-sm flex items-center space-x-2">
           <UserIcon className="w-4 h-4 text-blue-400" />
           <span>{ru.checkout.recipientTitle}</span>
         </h3>
 
-        {/* Self vs Gift toggle */}
-        <div className="grid grid-cols-2 gap-2 p-1 bg-black/10 rounded-xl">
-          <button
-            onClick={handleSelectSelf}
-            className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              recipientMode === 'self'
-                ? 'bg-blue-600 text-white shadow'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <UserIcon className="w-3.5 h-3.5" />
-            <span>{ru.common.self}</span>
-          </button>
-          <button
-            onClick={handleSelectGift}
-            className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              recipientMode === 'gift'
-                ? 'bg-blue-600 text-white shadow'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Gift className="w-3.5 h-3.5" />
-            <span>{ru.common.gift}</span>
-          </button>
-        </div>
+        <SegmentedControl
+          aria-label={ru.checkout.recipientTitle}
+          className="sterling-segments sterling-segments--two"
+          size="lg"
+          items={[
+            { value: 'self', label: ru.common.self },
+            { value: 'gift', label: ru.common.gift },
+          ]}
+          value={recipientMode}
+          onValueChange={(value) => value === 'self' ? handleSelectSelf() : handleSelectGift()}
+        />
 
         {/* Username input */}
         <div>
-          <label className="text-xs text-slate-400 block mb-1.5">{ru.checkout.recipientHint}</label>
-          <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">@</span>
-            <input
-              type="text"
-              placeholder="username"
-              value={recipientUsername}
-              disabled={recipientMode === 'self' && !!currentUser?.username}
-              onChange={(e) => setRecipientUsername(e.target.value)}
-              className={`w-full pl-8 pr-10 py-3 rounded-xl border outline-none text-sm font-semibold ${
-                validationError
-                  ? 'border-red-500/80 bg-red-500/10'
-                  : isValidated
-                  ? 'border-emerald-500/80 bg-emerald-500/10'
-                  : isDark
-                  ? 'bg-[#18222d] border-slate-700'
-                  : 'bg-slate-50 border-slate-200'
-              }`}
-            />
-            <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
-              {validating && <Loader2 className="w-4 h-4 text-blue-400 animate-spin" />}
-              {isValidated && !validating && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-              {validationError && !validating && <AlertCircle className="w-4 h-4 text-red-400" />}
-            </div>
-          </div>
+          <label htmlFor="checkout-recipient" className="text-xs text-slate-300 block mb-1.5">
+            {ru.checkout.recipientHint}
+          </label>
+          <Input
+            id="checkout-recipient"
+            placeholder="username"
+            value={recipientUsername}
+            disabled={recipientMode === 'self' && !!currentUser?.username}
+            onValueChange={setRecipientUsername}
+            aria-invalid={Boolean(validationError)}
+            autoCapitalize="none"
+            size="lg"
+            className="w-full"
+            icon={<span aria-hidden="true">@</span>}
+            trailing={validating ? <Loader2 className="animate-spin" aria-hidden="true" /> :
+              isValidated ? <CheckCircle2 className="text-emerald-400" aria-hidden="true" /> :
+              validationError ? <AlertCircle className="text-red-400" aria-hidden="true" /> : undefined}
+          />
           {validationError && (
             <p className="text-xs text-red-400 mt-1.5 flex items-center space-x-1">
               <span>{validationError}</span>
@@ -219,72 +201,34 @@ export const Checkout: React.FC<CheckoutProps> = ({
             </p>
           )}
         </div>
-      </div>
+      </Glass>
 
       {/* Payment Provider Selection */}
-      <div className={`p-5 rounded-2xl ${isDark ? 'bg-[#212d3b]' : 'bg-white shadow-sm'} space-y-3`}>
+      <Glass className="p-5 rounded-2xl sterling-glass-card space-y-3" variant="regular">
         <h3 className="font-bold text-sm flex items-center space-x-2">
           <CreditCard className="w-4 h-4 text-blue-400" />
           <span>{ru.checkout.paymentMethodTitle}</span>
         </h3>
 
-        {/* CryptoBot option */}
-        <div
-          onClick={() => {
-            haptic('light');
-            setPaymentProvider('CRYPTOBOT');
+        <RadioGroup
+          aria-label={ru.checkout.paymentMethodTitle}
+          className="sterling-payment-options"
+          value={paymentProvider}
+          items={[
+            { value: 'CRYPTOBOT', label: <><strong>{ru.checkout.cryptobotName}</strong><small>{ru.checkout.cryptobotDesc}</small></> },
+            { value: 'LAVAPAY', label: <><strong>{ru.checkout.lavapayName}</strong><small>{ru.checkout.lavapayDesc}</small></> },
+          ]}
+          onValueChange={(value) => {
+            if (value === 'CRYPTOBOT' || value === 'LAVAPAY') {
+              haptic('light');
+              setPaymentProvider(value);
+            }
           }}
-          className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
-            paymentProvider === 'CRYPTOBOT'
-              ? 'border-blue-500 bg-blue-500/10'
-              : isDark
-              ? 'border-slate-800 hover:border-slate-700'
-              : 'border-slate-200'
-          }`}
-        >
-          <div>
-            <h4 className="font-bold text-sm">{ru.checkout.cryptobotName}</h4>
-            <span className="text-xs text-slate-400">{ru.checkout.cryptobotDesc}</span>
-          </div>
-          <div
-            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-              paymentProvider === 'CRYPTOBOT' ? 'border-blue-500 bg-blue-500' : 'border-slate-600'
-            }`}
-          >
-            {paymentProvider === 'CRYPTOBOT' && <div className="w-2 h-2 rounded-full bg-white" />}
-          </div>
-        </div>
-
-        {/* Lava Pay option */}
-        <div
-          onClick={() => {
-            haptic('light');
-            setPaymentProvider('LAVAPAY');
-          }}
-          className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
-            paymentProvider === 'LAVAPAY'
-              ? 'border-blue-500 bg-blue-500/10'
-              : isDark
-              ? 'border-slate-800 hover:border-slate-700'
-              : 'border-slate-200'
-          }`}
-        >
-          <div>
-            <h4 className="font-bold text-sm">{ru.checkout.lavapayName}</h4>
-            <span className="text-xs text-slate-400">{ru.checkout.lavapayDesc}</span>
-          </div>
-          <div
-            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-              paymentProvider === 'LAVAPAY' ? 'border-blue-500 bg-blue-500' : 'border-slate-600'
-            }`}
-          >
-            {paymentProvider === 'LAVAPAY' && <div className="w-2 h-2 rounded-full bg-white" />}
-          </div>
-        </div>
-      </div>
+        />
+      </Glass>
 
       {/* Order Summary & Notice */}
-      <div className={`p-5 rounded-2xl ${isDark ? 'bg-[#212d3b]' : 'bg-white shadow-sm'} space-y-2`}>
+      <Glass className="p-5 rounded-2xl sterling-glass-card space-y-2" variant="regular">
         <h4 className="font-semibold text-xs text-slate-400 uppercase tracking-wider mb-2">
           {ru.checkout.orderSummary}
         </h4>
@@ -305,7 +249,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
         <p className="text-[11px] text-slate-400 text-center pt-2">
           ⏱️ {ru.checkout.orderTimeoutNotice}
         </p>
-      </div>
+      </Glass>
 
       {error && (
         <div className="p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-xs text-red-400 text-center">
@@ -313,21 +257,27 @@ export const Checkout: React.FC<CheckoutProps> = ({
         </div>
       )}
 
-      {/* Submit Button */}
-      <button
-        onClick={handleCreateOrder}
-        disabled={submitting || (!!validationError)}
-        className="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 text-white font-bold text-base shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 transition-all active:scale-[0.98]"
+      <div
+        className="sterling-pay"
+        aria-busy={submitting}
+        onClickCapture={event => {
+          const box = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty('--wave-x', event.detail ? `${event.clientX - box.left}px` : '50%');
+          event.currentTarget.style.setProperty('--wave-y', event.detail ? `${event.clientY - box.top}px` : '50%');
+        }}
       >
-        {submitting ? (
-          <>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span>Создание счёта...</span>
-          </>
-        ) : (
-          <span>{ru.common.pay}</span>
-        )}
-      </button>
+        <Button
+          onClick={handleCreateOrder}
+          disabled={Boolean(validationError)}
+          loading={submitting}
+          variant="filled"
+          size="lg"
+          className="w-full"
+        >
+          {submitting ? 'Создание счёта...' : ru.common.pay}
+        </Button>
+        <span className="sterling-pay__wave" aria-hidden="true" />
+      </div>
     </div>
   );
 };

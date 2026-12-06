@@ -1,9 +1,9 @@
+import { Button, Glass } from 'glisse';
 import React, { useState } from 'react';
-import { MessageCircle, HelpCircle, ChevronDown, ChevronUp, ShieldCheck, Zap } from 'lucide-react';
+import { MessageCircle, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { ru } from '../i18n/ru';
 
 interface SupportProps {
-  isDark: boolean;
   haptic: (style: 'light' | 'medium' | 'heavy') => void;
 }
 
@@ -26,7 +26,7 @@ const FAQS = [
   },
 ];
 
-export const Support: React.FC<SupportProps> = ({ isDark, haptic }) => {
+export const Support: React.FC<SupportProps> = ({ haptic }) => {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   const toggle = (idx: number) => {
@@ -48,31 +48,29 @@ export const Support: React.FC<SupportProps> = ({ isDark, haptic }) => {
         {FAQS.map((faq, idx) => {
           const isOpen = openIdx === idx;
           return (
-            <div
+            <Glass
               key={idx}
-              className={`rounded-2xl border transition-all overflow-hidden ${
-                isDark ? 'bg-[#212d3b] border-slate-800' : 'bg-white border-slate-200 shadow-sm'
-              }`}
+              className="rounded-2xl border transition-all sterling-glass-card" variant="regular"
             >
-              <button
+              <Button
                 onClick={() => toggle(idx)}
-                className="w-full p-4 text-left flex items-center justify-between text-sm font-semibold"
+                aria-expanded={isOpen}
+                aria-controls={`faq-${idx}`}
+                className="sterling-faq-trigger"
               >
                 <span>{faq.q}</span>
                 {isOpen ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
-              </button>
-              {isOpen && (
-                <div className="px-4 pb-4 text-xs text-slate-400 leading-relaxed border-t border-slate-700/30 pt-3">
+              </Button>
+              <div id={`faq-${idx}`} hidden={!isOpen} className="px-4 pb-4 text-xs text-slate-300 leading-relaxed pt-3">
                   {faq.a}
-                </div>
-              )}
-            </div>
+              </div>
+            </Glass>
           );
         })}
       </div>
 
       {/* Operator button */}
-      <div className={`p-6 rounded-2xl text-center ${isDark ? 'bg-[#212d3b]' : 'bg-white shadow-sm'} space-y-3`}>
+      <Glass className="p-6 rounded-2xl text-center sterling-glass-card space-y-3" variant="regular">
         <div className="w-12 h-12 rounded-full bg-blue-500/20 text-blue-400 mx-auto flex items-center justify-center">
           <MessageCircle className="w-6 h-6" />
         </div>
@@ -84,12 +82,12 @@ export const Support: React.FC<SupportProps> = ({ isDark, haptic }) => {
           href="https://t.me/PsychoSupport"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-500/25 transition-all"
+          className="sterling-glass-link"
         >
           <MessageCircle className="w-4 h-4" />
           <span>Связаться с оператором</span>
         </a>
-      </div>
+      </Glass>
     </div>
   );
 };

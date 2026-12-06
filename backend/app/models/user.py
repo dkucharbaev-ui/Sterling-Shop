@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import BigInteger, Boolean, DateTime, String, func
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -31,3 +31,10 @@ class User(Base):
 
     def __repr__(self) -> str:
         return f"<User id={self.id} username=@{self.username}>"
+
+
+class Referral(Base):
+    __tablename__ = "referrals"
+
+    invitee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    inviter_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)

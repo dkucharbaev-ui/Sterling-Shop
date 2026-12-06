@@ -1,13 +1,24 @@
 import { useEffect, useState, useCallback } from 'react';
 
+export interface TelegramProfile {
+  id: number;
+  first_name: string;
+  last_name?: string;
+  username?: string;
+  photo_url?: string;
+  is_premium?: boolean;
+}
+
 export function useTelegram() {
   const [tg, setTg] = useState<any>(null);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<TelegramProfile | null>(null);
+  const [ready, setReady] = useState(false);
   const [initData, setInitData] = useState<string>('');
   const [isDark, setIsDark] = useState<boolean>(true);
 
   useEffect(() => {
     const webapp = (window as any).Telegram?.WebApp;
+    setReady(true);
     if (webapp) {
       webapp.ready();
       webapp.expand();
@@ -64,6 +75,7 @@ export function useTelegram() {
   return {
     tg,
     user,
+    ready,
     initData,
     isDark,
     haptic,

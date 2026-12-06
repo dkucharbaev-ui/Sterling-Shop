@@ -10,6 +10,9 @@ from app.api.v1.webhooks import router as webhooks_router
 from app.config import get_settings
 from app.core.logger import logger, setup_logging
 
+from app.database import engine
+from app.models.user import Referral
+
 settings = get_settings()
 
 
@@ -23,6 +26,8 @@ async def lifespan(app: FastAPI):
         environment=settings.ENVIRONMENT,
         debug=settings.DEBUG,
     )
+    async with engine.begin() as conn:
+        await conn.run_sync(lambda sync: Referral.__table__.create(sync, checkfirst=True))
     yield
     # Shutdown
     logger.info("app_shutdown")

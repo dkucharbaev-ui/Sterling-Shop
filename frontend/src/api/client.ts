@@ -2,6 +2,15 @@ import { Category, Order, User } from '../types';
 
 const API_BASE = '/api/v1';
 
+export interface ProfileOverview {
+  orders: number;
+  stars: number;
+  premium: number;
+  vpn_days: number;
+  invited: number;
+  invite_url: string;
+}
+
 class ApiClient {
   private token: string | null = null;
 
@@ -56,6 +65,10 @@ class ApiClient {
     return this.request<User>('/auth/me');
   }
 
+  getProfileOverview() {
+    return this.request<ProfileOverview>('/auth/me/overview');
+  }
+
   async getCatalog(): Promise<Category[]> {
     return this.request<Category[]>('/catalog');
   }
@@ -74,7 +87,7 @@ class ApiClient {
   }
 
   async validateRecipient(username: string, productId?: string): Promise<{
-    is_valid: bool;
+    is_valid: boolean;
     clean_username: string;
     has_active_premium: boolean;
     error_message?: string;

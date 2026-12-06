@@ -13,9 +13,10 @@ settings = get_settings()
 
 
 class LavaPayProvider(PaymentProvider):
-    def __init__(self, shop_id: str = None, secret_key: str = None):
+    def __init__(self, shop_id: str = None, secret_key: str = None, additional_key: str = None):
         self.shop_id = shop_id or settings.LAVAPAY_SHOP_ID
         self.secret_key = secret_key or settings.LAVAPAY_SECRET_KEY
+        self.additional_key = additional_key or settings.LAVAPAY_ADDITIONAL_KEY
         self.base_url = "https://api.lava.ru/business"
 
     async def create_invoice(
@@ -97,7 +98,7 @@ class LavaPayProvider(PaymentProvider):
             or ""
         )
 
-        if not received_signature:
+        if not received_signature or not self.additional_key:
             return WebhookVerificationResult(
                 is_valid=False,
                 order_id="",
@@ -106,17 +107,17 @@ class LavaPayProvider(PaymentProvider):
                 paid_amount=Decimal("0"),
                 paid_currency="",
                 raw_payload={},
-                error_message="Missing Signature header",
+                error_message="Webhook verification is not configured or signature is missing",
             )
 
         computed_signature = hmac.new(
-            self.secret_key.encode("utf-8"),
+            self.additional_key.encode("utf-8"),
             raw_body,
             hashlib.sha256,
         ).hexdigest()
 
         if not hmac.compare_digest(computed_signature, received_signature):
-            logger.warning("lavapay_signature_mismatch", received=received_signature)
+            logger.warning("lavapay_signature_mismatch")
             return WebhookVerificationResult(
                 is_valid=False,
                 order_id="",
