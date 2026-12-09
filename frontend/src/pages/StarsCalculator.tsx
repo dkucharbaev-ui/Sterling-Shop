@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Glass, Input, Slider } from 'glisse';
+import { Glass, Button, Input, Slider } from 'glisse';
 import telegramStars from "../assets/telegram-stars.svg";
 import { ChevronRight } from 'lucide-react';
 import { ru } from '../i18n/ru';
@@ -26,6 +26,7 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
   const minQuantity = product.min_quantity || 50;
   const maxQuantity = product.max_quantity || 100000;
   const sliderMax = Math.max(minQuantity, Math.min(5000, maxQuantity));
+  const sliderQuantity = Math.max(minQuantity, Math.min(sliderMax, quantity));
 
   useEffect(() => {
     let active = true;
@@ -34,8 +35,8 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
       try {
         const res = await api.calculateStars(quantity, 'RUB');
         if (active) {
-          setCalculatedPrice(res.price);
-          setPricePerStar(res.price_per_star);
+          setCalculatedPrice(Number(res.price));
+          setPricePerStar(Number(res.price_per_star));
         }
       } catch (e) {
         // Fallback local estimation
@@ -74,10 +75,10 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
 
       {/* Preset Buttons */}
       <div>
-        <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+        <p id="stars-presets-label" className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
           Быстрый выбор
-        </label>
-        <div className="stars-presets grid grid-cols-3 gap-2">
+        </p>
+        <div className="stars-presets grid grid-cols-3 gap-2" role="group" aria-labelledby="stars-presets-label">
           {PRESET_AMOUNTS.map((amt) => {
             const isSelected = quantity === amt;
             return (
@@ -85,8 +86,7 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
                 key={amt}
                 type="button"
                 size="lg"
-                variant={isSelected ? 'filled' : 'glass'}
-                tint={isSelected ? '#4773c3' : undefined}
+                variant="glass"
                 aria-pressed={isSelected}
                 disabled={amt < minQuantity || amt > maxQuantity}
                 onClick={() => handleSelectPreset(amt)}
@@ -100,7 +100,7 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
       </div>
 
       {/* Custom Amount Input & Slider */}
-      <Glass variant="regular" className="sterling-glass-card stars-ice-card p-4">
+      <Glass className="sterling-purchase-surface p-4">
         <label htmlFor="stars-quantity" className="text-xs font-semibold text-slate-300 block mb-2">
           {ru.calculator.customAmount}
         </label>
@@ -123,24 +123,14 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
 
         {sliderMax > minQuantity && (
           <>
-            <div
-              className="sterling-stars-slider"
-              onPointerUpCapture={(event) => {
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                const thumb = event.currentTarget.querySelector('.lg-slider-thumb');
-                thumb?.animate(
-                  [{ scale: '1.14 .88' }, { scale: '.94 1.07', offset: .48 }, { scale: '1.02 .99', offset: .78 }, { scale: '1' }],
-                  { duration: 320, easing: 'ease-out' },
-                );
-              }}
-            >
+            <div className="sterling-stars-slider">
               <img src={telegramStars} alt="" width={15} height={15} />
               <Slider
                 aria-label={ru.calculator.customAmount}
                 min={minQuantity}
                 max={sliderMax}
                 step={1}
-                value={Math.max(minQuantity, Math.min(sliderMax, quantity))}
+                value={sliderQuantity}
                 onValueChange={setQuantity}
               />
               <img src={telegramStars} alt="" width={21} height={21} />
@@ -154,14 +144,14 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
       </Glass>
 
       {/* Price Summary Card */}
-      <Glass variant="regular" className="sterling-glass-card stars-ice-card p-4">
+      <Glass className="sterling-purchase-surface p-4">
         <div className="flex justify-between items-center text-xs text-slate-400 mb-1">
           <span>{ru.calculator.pricePerStar}</span>
           <span className="font-semibold text-slate-300">~{pricePerStar} ₽</span>
         </div>
         <div className="flex justify-between items-center text-lg font-extrabold">
           <span>{ru.calculator.totalAmount}</span>
-          <span className="text-2xl text-blue-500">
+          <span className="sterling-purchase-total text-2xl">
             {loading ? '...' : `${calculatedPrice.toLocaleString('ru-RU')} ₽`}
           </span>
         </div>
@@ -174,7 +164,7 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
           haptic('medium');
           onProceedToCheckout(product.id, quantity);
         }}
-        variant="filled" size="lg" className="w-full"
+        variant="filled" size="lg" className="sterling-glass-primary w-full"
       >
         <span>Перейти к оформлению</span>
         <ChevronRight aria-hidden="true" />

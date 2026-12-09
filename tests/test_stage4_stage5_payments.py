@@ -67,7 +67,8 @@ async def test_cryptobot_signature_verification():
 @pytest.mark.asyncio
 async def test_lavapay_signature_verification():
     secret_key = "test_lava_secret_key"
-    provider = LavaPayProvider(shop_id="shop_123", secret_key=secret_key)
+    additional_key = "test_lava_webhook_key"
+    provider = LavaPayProvider(shop_id="shop_123", secret_key=secret_key, additional_key=additional_key)
 
     order_uuid = str(uuid.uuid4())
     payload = {
@@ -77,7 +78,9 @@ async def test_lavapay_signature_verification():
         "status": "success",
     }
     raw_body = json.dumps(payload).encode("utf-8")
-    sig = compute_lavapay_sig(secret_key, raw_body)
+    wrong_sig = compute_lavapay_sig(secret_key, raw_body)
+    assert not (await provider.verify_webhook({"Signature": wrong_sig}, raw_body)).is_valid
+    sig = compute_lavapay_sig(additional_key, raw_body)
 
     res = await provider.verify_webhook({"Signature": sig}, raw_body)
     assert res.is_valid is True

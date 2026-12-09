@@ -1,4 +1,4 @@
-import { Button, Glass } from 'glisse';
+import { Glass, Button } from 'glisse';
 import React, { useState } from 'react';
 import { MessageCircle, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { ru } from '../i18n/ru';
@@ -50,7 +50,7 @@ export const Support: React.FC<SupportProps> = ({ haptic }) => {
           return (
             <Glass
               key={idx}
-              className="rounded-2xl border transition-all sterling-glass-card" variant="regular"
+              className="rounded-2xl border transition-all sterling-purchase-surface"
             >
               <Button
                 onClick={() => toggle(idx)}
@@ -70,7 +70,7 @@ export const Support: React.FC<SupportProps> = ({ haptic }) => {
       </div>
 
       {/* Operator button */}
-      <Glass className="p-6 rounded-2xl text-center sterling-glass-card space-y-3" variant="regular">
+      <Glass className="p-6 rounded-2xl text-center sterling-purchase-surface space-y-3">
         <div className="w-12 h-12 rounded-full bg-blue-500/20 text-blue-400 mx-auto flex items-center justify-center">
           <MessageCircle className="w-6 h-6" />
         </div>

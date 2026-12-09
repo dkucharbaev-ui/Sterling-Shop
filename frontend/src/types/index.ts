@@ -11,7 +11,7 @@ export type OrderStatus =
   | 'REFUNDED'
   | 'CANCELLED';
 
-export type PaymentProvider = 'CRYPTOBOT' | 'LAVAPAY';
+export type PaymentProvider = 'COINSO' | 'CRYPTOBOT' | 'LAVAPAY' | 'PLATEGA' | 'MOCK';
 
 export interface Product {
   id: string;

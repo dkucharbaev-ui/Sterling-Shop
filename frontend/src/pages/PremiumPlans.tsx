@@ -1,4 +1,4 @@
-import { Button, Glass } from 'glisse';
+import { Glass, Button } from 'glisse';
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import premiumStar from '../assets/telegram-premium.svg';
@@ -25,7 +25,7 @@ export const PremiumPlans: React.FC<PremiumPlansProps> = ({
         <h2 className="text-2xl font-semibold tracking-tight">{ru.premium.title}</h2>
       </header>
 
-      <Glass variant="regular" className="sterling-glass-card px-4">
+      <Glass className="sterling-purchase-surface px-4">
         {sortedProducts.map((plan) => {
           const months = plan.default_quantity;
           const term = new Intl.NumberFormat('ru', { style: 'unit', unit: 'month', unitDisplay: 'long' }).format(months);

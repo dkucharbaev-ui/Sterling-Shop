@@ -1,4 +1,4 @@
-import { Button, Glass } from 'glisse';
+import { Glass, Button } from 'glisse';
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, ExternalLink, AlertCircle, Smile, Clock, Loader2, CircleCheck } from 'lucide-react';
 import { ru } from '../i18n/ru';
@@ -37,6 +37,24 @@ export const Orders: React.FC<OrdersProps> = ({
 }) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [checkingPayment, setCheckingPayment] = useState<string | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState('');
+
+  const checkPayment = async (order: Order) => {
+    setCheckingPayment(order.id);
+    setPaymentNotice('');
+    try {
+      const { status } = await api.checkCoinsoPayment(order.id);
+      setPaymentNotice(status === 'AWAITING_PAYMENT'
+        ? 'Coinso пока не подтвердил оплату.'
+        : ru.orders.status[status]);
+      await fetchOrders();
+    } catch (error) {
+      setPaymentNotice(error instanceof Error ? error.message : 'Не удалось проверить оплату.');
+    } finally {
+      setCheckingPayment(null);
+    }
+  };
 
   const fetchOrders = async () => {
     try {
@@ -72,16 +90,17 @@ export const Orders: React.FC<OrdersProps> = ({
       </div>
 
       {orders.length === 0 && !loading && (
-        <Glass className="p-8 rounded-2xl text-center sterling-glass-card" variant="regular">
+        <Glass className="p-8 rounded-2xl text-center sterling-purchase-surface">
           <p className="text-sm text-slate-400">{ru.orders.empty}</p>
         </Glass>
       )}
+      {paymentNotice && <p className="text-sm text-slate-200" role="status">{paymentNotice}</p>}
 
       <div className="space-y-3">
         {orders.map((o) => (
           <Glass
             key={o.id}
-            className="p-4 rounded-2xl border sterling-glass-card space-y-3" variant="regular"
+            className="p-4 rounded-2xl border sterling-purchase-surface space-y-3"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-400">
@@ -120,6 +139,16 @@ export const Orders: React.FC<OrdersProps> = ({
                   variant="filled" size="sm" icon={<ExternalLink aria-hidden="true" />}
                 >
                   <span>Оплатить счёт</span>
+                </Button>
+              )}
+              {o.status === 'AWAITING_PAYMENT' && o.payment_provider === 'COINSO' && o.payment_url && (
+                <Button
+                  size="sm"
+                  loading={checkingPayment === o.id}
+                  disabled={checkingPayment !== null}
+                  onClick={() => void checkPayment(o)}
+                >
+                  Проверить оплату
                 </Button>
               )}
 

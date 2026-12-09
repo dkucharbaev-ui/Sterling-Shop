@@ -1,9 +1,13 @@
 from calendar import monthrange
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl
+from typing import Literal
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, StringConstraints
+from typing import Annotated
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select, func, case
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,7 +16,7 @@ from app.core.dependencies import get_current_user
 from app.core.logger import logger
 from app.core.security import create_access_token, validate_telegram_init_data
 from app.database import get_db
-from app.models.user import Referral, User
+from app.models.user import Referral, SurveyReward, User
 from app.models.order import Order, OrderEvent, OrderStatus
 from app.models.catalog import Product
 from app.schemas.auth import AuthInitDataRequest, TokenResponse, UserResponse
@@ -163,3 +167,38 @@ async def profile_overview(current_user: User = Depends(get_current_user), db: A
     return {"orders": orders, "stars": stars or 0, "premium": premium or 0,
             "vpn_days": subscription_days(periods, datetime.now(timezone.utc).date()),
             "invited": invited, "invite_url": f"https://t.me/{settings.BOT_USERNAME.lstrip('@')}?startapp=ref_{current_user.id}"}
+
+
+class SurveyAnswers(BaseModel):
+    source: Literal["friends", "channel", "search", "social", "other"]
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
+    username: Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_]{5,32}$")]
+
+
+def reward_status(reward):
+    return {"claimed": reward is not None,
+            "balance": SurveyReward.STARS if reward and reward.redeemed_order_id is None else 0}
+
+
+@router.get("/me/survey")
+async def survey_status(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return reward_status(await db.get(SurveyReward, current_user.id))
+
+
+@router.post("/me/survey")
+async def claim_survey(payload: SurveyAnswers, current_user: User = Depends(get_current_user),
+                       db: AsyncSession = Depends(get_db)):
+    user_id = current_user.id
+    existing = await db.get(SurveyReward, user_id)
+    if existing is not None:
+        return reward_status(existing)
+    reward = SurveyReward(user_id=user_id, **payload.model_dump())
+    db.add(reward)
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        reward = await db.get(SurveyReward, user_id)
+        if reward is None:
+            raise
+    return reward_status(reward)

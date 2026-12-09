@@ -76,6 +76,10 @@ class OrderService:
             margin_percent=margin_percent,
             target_currency=payload.currency,
         )
+        if payload.payment_provider == PaymentProviderType.COINSO:
+            from app.payments.coinso import COINSO_MIN_AMOUNT
+            if payload.currency.upper() != "RUB" or final_fiat_price < COINSO_MIN_AMOUNT:
+                raise ValueError("Оплата через Coinso доступна от 100 ₽")
 
         # 6. Generate order number
         last_number_query = select(func.coalesce(func.max(Order.order_number), 100000))

@@ -1,4 +1,4 @@
-import { Category, Order, User } from '../types';
+import { Category, Order, OrderStatus, User } from '../types';
 
 const API_BASE = '/api/v1';
 
@@ -10,6 +10,8 @@ export interface ProfileOverview {
   invited: number;
   invite_url: string;
 }
+
+export interface RewardStatus { claimed: boolean; balance: number }
 
 class ApiClient {
   private token: string | null = null;
@@ -33,9 +35,8 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${this.token}`;
     }
 
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      ...options,
-      headers,
+    const response = await fetch(`${API_BASE}${endpoint}`, { ...options, headers }).catch(() => {
+      throw new Error('Нет связи с сервером магазина. Попробуйте позже.');
     });
 
     if (response.status === 401 && this.token) {
@@ -46,10 +47,16 @@ class ApiClient {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.detail || `Request failed with status ${response.status}`);
+      if (typeof errorData.detail === 'string') throw new Error(errorData.detail);
+      if (response.status === 401) throw new Error('Откройте магазин из Telegram и войдите заново.');
+      if (response.status === 404) throw new Error('Сервер магазина не нашёл запрошенный адрес (HTTP 404).');
+      if (response.status >= 500) throw new Error(`Сервер магазина временно недоступен (HTTP ${response.status}).`);
+      throw new Error(`Не удалось выполнить запрос (HTTP ${response.status}).`);
     }
 
-    return response.json();
+    return response.json().catch(() => {
+      throw new Error('Сервер магазина вернул неверный ответ.');
+    });
   }
 
   async authenticate(initData: string): Promise<{ access_token: string; user: User }> {
@@ -67,6 +74,14 @@ class ApiClient {
 
   getProfileOverview() {
     return this.request<ProfileOverview>('/auth/me/overview');
+  }
+
+  surveyStatus() {
+    return this.request<RewardStatus>('/auth/me/survey');
+  }
+
+  claimSurvey(answers: { source: string; name: string; username: string }) {
+    return this.request<RewardStatus>('/auth/me/survey', { method: 'POST', body: JSON.stringify(answers) });
   }
 
   async getCatalog(): Promise<Category[]> {
@@ -102,7 +117,7 @@ class ApiClient {
     product_id: string;
     quantity: number;
     recipient_username: string;
-    payment_provider: 'CRYPTOBOT' | 'LAVAPAY';
+    payment_provider: 'LAVAPAY' | 'COINSO';
     currency?: string;
     is_gift?: boolean;
   }): Promise<Order> {
@@ -114,6 +129,10 @@ class ApiClient {
 
   async getMyOrders(): Promise<Order[]> {
     return this.request<Order[]>('/orders');
+  }
+
+  async checkCoinsoPayment(orderId: string): Promise<{ status: OrderStatus }> {
+    return this.request(`/orders/${orderId}/payment/check`, { method: 'POST' });
   }
 
   async getOrderStatus(orderId: string): Promise<{ order_id: string; status: string; payment_url?: string }> {

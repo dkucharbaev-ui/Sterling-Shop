@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import Optional
 from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, func
@@ -38,3 +39,15 @@ class Referral(Base):
 
     invitee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     inviter_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+
+
+class SurveyReward(Base):
+    __tablename__ = "survey_rewards"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    source: Mapped[str] = mapped_column(String(20))
+    name: Mapped[str] = mapped_column(String(128))
+    username: Mapped[str] = mapped_column(String(32))
+    redeemed_order_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("orders.id"), unique=True)
+
+    STARS = 10

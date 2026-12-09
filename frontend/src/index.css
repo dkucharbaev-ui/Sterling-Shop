@@ -21,3 +21,41 @@ body {
 * {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
+
+/* Lens optics are sampled by Glisse, including its drawn-backdrop renderer. */
+:root {
+  --shop-lens-preblur: 1.5px;
+  --shop-lens-rim:
+    radial-gradient(ellipse 20% 4px at 22% 0%, #fff5, transparent),
+    radial-gradient(ellipse 3px 22% at 100% 62%, #d2e7ff40, transparent),
+    radial-gradient(ellipse 16% 3px at 68% 100%, #dceaff36, transparent),
+    linear-gradient(135deg, #f8fbff47, #c0d8ff0a 40%, #97beff29 69%, #ffffff12);
+}
+@media (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+  .lg-glass:is(.lg-button, .lg-input, .lg-tab-bar-glass, .sterling-purchase-surface, .vpn-controls) {
+    --lg-blur: var(--shop-lens-preblur);
+    --lg-glass-bend: 2.15;
+    --lg-glass-dispersion: .7;
+    border-color: transparent;
+  }
+
+  /* Paint only the edge. Keep Glisse's pressed and moving lens layers intact. */
+  @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+    :is(.lg-button.lg-glass, .lg-input.lg-glass, .lg-tab-bar, .lg-segmented,
+        .sterling-purchase-surface.lg-glass, .vpn-controls.lg-glass,
+        .lg-sheet-panel.lg-glass, .lg-dialog-card.lg-glass)::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--shop-lens-rim);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
+  }
+}

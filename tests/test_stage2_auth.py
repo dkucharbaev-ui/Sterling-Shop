@@ -16,7 +16,7 @@ from app.main import app
 TEST_BOT_TOKEN = "1234567890:ABCdefGHIjklMNOpqrsTUVwxyz"
 
 
-def generate_valid_init_data(user_dict: dict, bot_token: str, auth_date: int = None) -> str:
+def generate_valid_init_data(user_dict: dict, bot_token: str, auth_date: int = None, start_param: str = "") -> str:
     """Helper to produce cryptographically valid Telegram initData"""
     if auth_date is None:
         auth_date = int(time.time())
@@ -26,6 +26,9 @@ def generate_valid_init_data(user_dict: dict, bot_token: str, auth_date: int = N
         "query_id": "AAHdF6IQAAAAAN0XohDhrP-G",
         "user": json.dumps(user_dict, separators=(",", ":")),
     }
+
+    if start_param:
+        params["start_param"] = start_param
 
     # Sort keys
     sorted_items = sorted(params.items(), key=lambda x: x[0])
@@ -123,6 +126,17 @@ async def test_auth_telegram_api_endpoint():
         me_data = me_response.json()
         assert me_data["id"] == 98765432
         assert me_data["first_name"] == "Danis"
+
+        invitee = generate_valid_init_data(
+            {"id": 98765433, "first_name": "Друг"}, TEST_BOT_TOKEN, start_param="ref_98765432"
+        )
+        for _ in range(2):
+            assert (await client.post("/api/v1/auth/telegram", json={"init_data": invitee})).status_code == 200
+        overview = await client.get("/api/v1/auth/me/overview", headers={"Authorization": f"Bearer {token}"})
+        assert overview.status_code == 200
+        assert overview.json()["invited"] == 1
+        assert overview.json()["orders"] == overview.json()["vpn_days"] == 0
+        assert overview.json()["invite_url"].endswith("?startapp=ref_98765432")
 
         # Test /api/v1/auth/me with missing/invalid token
         unauth_response = await client.get("/api/v1/auth/me")

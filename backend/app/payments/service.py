@@ -53,8 +53,6 @@ class PaymentService:
 
         order.payment_invoice_id = result.invoice_id
         order.payment_url = result.payment_url
-        order.status = OrderStatus.AWAITING_PAYMENT
-
         await order_service.transition_order_status(
             db=db,
             order=order,

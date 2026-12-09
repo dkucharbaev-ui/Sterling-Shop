@@ -6,6 +6,8 @@ import httpx
 from app.config import get_settings
 from app.payments.base import PaymentInvoiceResult, PaymentProvider, PaymentStatusResult
 
+COINSO_MIN_AMOUNT = Decimal("100")
+
 
 class CoinsoProvider(PaymentProvider):
     base_url = "https://coinso.io/api/payment"
@@ -14,8 +16,8 @@ class CoinsoProvider(PaymentProvider):
         settings = get_settings()
         if not settings.COINSO_SECRET_KEY or not settings.COINSO_PROJECT_ID:
             raise ValueError("Coinso не настроен")
-        if currency != "RUB":
-            raise ValueError("Для Coinso требуется цена в рублях")
+        if currency != "RUB" or amount < COINSO_MIN_AMOUNT:
+            raise ValueError("Оплата через Coinso доступна от 100 ₽")
         async with httpx.AsyncClient(timeout=15) as client:
             response = await client.post(
                 f"{self.base_url}/create",

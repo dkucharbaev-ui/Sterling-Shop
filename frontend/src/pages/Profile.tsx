@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react';
-import { Button, Glass, SegmentedControl } from 'glisse';
+import { Glass, Button, SegmentedControl } from 'glisse';
 import { Shield, UserRound } from 'lucide-react';
 import type { TelegramProfile } from '../hooks/useTelegram';
 
@@ -44,7 +44,7 @@ export function Profile({ account, authenticated, openLink, orders, support, onA
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold">Профиль</h1>
-      <Glass variant="regular" className="sterling-glass-card sterling-profile-card">
+      <Glass className="sterling-purchase-surface sterling-profile-card">
         <div className="sterling-profile-card__avatar">
           <ProfileAvatar account={account} />
         </div>
@@ -61,7 +61,7 @@ export function Profile({ account, authenticated, openLink, orders, support, onA
         </div>
       </Glass>
 
-      <Glass variant="regular" className="sterling-glass-card p-5">
+      <Glass className="sterling-purchase-surface p-5">
         <h2 className="font-semibold">Мои покупки</h2>
         <dl className="mt-4 grid grid-cols-2 gap-y-4 gap-x-3">
           {([
@@ -77,7 +77,7 @@ export function Profile({ account, authenticated, openLink, orders, support, onA
         {failed && <Button className="mt-3" onClick={() => setAttempt(v => v + 1)}>Обновить статистику</Button>}
       </Glass>
 
-      <Glass variant="regular" className="sterling-glass-card p-5 space-y-3">
+      <Glass className="sterling-purchase-surface p-5 space-y-3">
         <h2 className="font-semibold">Пригласить друзей</h2>
         <p className="text-sm text-[#b8c8e0]">{overview
           ? `По твоей ссылке зарегистрировались: ${overview.invited}`

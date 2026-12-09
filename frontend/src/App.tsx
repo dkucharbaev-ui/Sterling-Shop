@@ -11,33 +11,31 @@ import { Orders } from './pages/Orders';
 import { Support } from './pages/Support';
 import { Admin } from './pages/Admin';
 import { Home } from './pages/Home';
-import { Profile } from './pages/Profile';
+import { VpnSetup } from './pages/VpnSetup';
+import { Profile, ProfileAvatar } from './pages/Profile';
 import './pages/purchase.css';
 
-import { ChevronLeft, ShieldCheck, ArrowUpRight, UserRound } from 'lucide-react';
+import { ChevronLeft, ShieldCheck, ArrowUpRight } from 'lucide-react';
 
+import starsMark from './assets/telegram-stars.svg';
+import premiumMark from './assets/telegram-premium.svg';
 import bannerImage from './assets/sterling-channel.jpg';
 
 const navigation = [
-  { value: 'telegram', label: 'Telegram', icon: (
-    <svg viewBox="3.7 5.6 15.4 14.2" fill="currentColor" aria-hidden="true">
-      <path d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-    </svg>
-  ) },
-  { value: 'vpn', icon: <ShieldCheck aria-hidden="true" />, label: 'VPN' },
-  { value: 'profile', icon: <UserRound aria-hidden="true" />, label: 'Профиль' },
+  { value: 'stars', label: 'Stars', icon: <img src={starsMark} alt="" width={22} height={22} /> },
+  { value: 'premium', label: 'Premium', icon: <img src={premiumMark} alt="" width={22} height={22} /> },
+  { value: 'vpn', label: 'VPN', icon: <ShieldCheck aria-hidden="true" /> },
 ];
 type TelegramTab = 'stars' | 'premium';
 type Tab = 'home' | TelegramTab | 'vpn' | 'profile' | 'admin' | 'checkout';
 
-const VPN_BOT_URL = 'https://t.me/SterlingStarBot';
+
 
 export default function App() {
   const { initData, user: telegramUser, ready, haptic, hapticNotification, openLink } = useTelegram();
 
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [telegramTab, setTelegramTab] = useState<TelegramTab>('stars');
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [checkoutQuantity, setCheckoutQuantity] = useState<number>(100);
@@ -54,7 +52,6 @@ export default function App() {
 
   const navigate = (tab: Tab) => {
     haptic(tab === 'admin' ? 'medium' : 'light');
-    if (tab === 'stars' || tab === 'premium') setTelegramTab(tab);
     setActiveTab(tab);
   };
 
@@ -175,7 +172,7 @@ export default function App() {
 
   return (
     <div data-theme="dark" className="sterling-interior px-4 font-sans select-none">
-      <img className="sterling-interior__backdrop" src={sterlingGradient} alt="" data-glisse-backdrop="" />
+      <img data-glisse-backdrop="" className="sterling-interior__backdrop" src={sterlingGradient} alt="" />
       <main className="sterling-interior__content">
         {isTelegram && (
           <>
@@ -183,9 +180,9 @@ export default function App() {
             <img src={bannerImage} alt="" />
             <div className="sterling-channel__copy">
               <h2>Дарим подарки<br />за отзывы</h2>
-              <button onClick={() => openLink('https://t.me/PsychoSupport?text=' + encodeURIComponent('Хочу оставить отзыв о Sterling Shop.'))}>
+              <Button onClick={() => openLink('https://t.me/PsychoSupport?text=' + encodeURIComponent('Хочу оставить отзыв о Sterling Shop.'))}>
                 Оставить отзыв <ArrowUpRight size={14} />
-              </button>
+              </Button>
             </div>
           </aside>
           <SegmentedControl aria-label="Товары Telegram" className="sterling-section-picker"
@@ -204,23 +201,14 @@ export default function App() {
             <PremiumPlans products={defaultPremiumProducts} onSelectPlan={handleStartPremiumCheckout} haptic={haptic} />
           )}
           {activeTab === 'vpn' && (
-            <section className="sterling-vpn">
-              <ShieldCheck size={36} aria-hidden="true" />
-              <h1>Подключить VPN</h1>
-              <p>Выбери тариф и оформи подписку в боте Sterling Shop.</p>
-              <Button variant="filled" size="lg" onClick={() => {
-                haptic('light');
-                openLink(VPN_BOT_URL);
-              }}>
-                Открыть бота
-              </Button>
-            </section>
+            <VpnSetup haptic={haptic} openLink={openLink} />
           )}
           {activeTab === 'checkout' && selectedProduct && (
             <Checkout
               product={selectedProduct}
               quantity={checkoutQuantity}
               currentUser={currentUser}
+              canPurchase={Boolean(initData && currentUser && !selectedProduct.id.startsWith('mock-'))}
               onBack={() => navigate(checkoutOrigin)}
               onOrderSuccess={() => setActiveTab('profile')}
               haptic={haptic}
@@ -238,7 +226,8 @@ export default function App() {
               orders={
                 <Orders
                   onRepeatOrder={(productId, quantity) => {
-                    const product = defaultPremiumProducts.find((item) => item.id === productId) || defaultStarsProduct;
+                    const product = categories.flatMap((category) => category.products).find((item) => item.id === productId);
+                    if (!product) return;
                     setSelectedProduct(product);
                     setCheckoutQuantity(quantity);
                     setCheckoutOrigin('profile');
@@ -259,17 +248,18 @@ export default function App() {
         </div>
       </main>
 
-      <nav className="sterling-dock" aria-label="Навигация магазина">
+      <nav className="sterling-dock" data-stars-flow={section === 'stars' || undefined} aria-label="Навигация магазина">
         <TabBar
           aria-label="Товары"
           className="sterling-bottom-nav"
           items={navigation}
-          value={profileSelected ? 'profile' : section === 'vpn' ? 'vpn' : 'telegram'}
+          value={profileSelected ? null : section}
           onValueChange={(value) => {
-            if (value === 'telegram') navigate(telegramTab);
-            if (value === 'vpn' || value === 'profile') navigate(value);
+            if (value === 'stars' || value === 'premium' || value === 'vpn') navigate(value);
           }}
         />
+        <Button variant="glass" className="dock-profile" aria-label="Профиль" aria-current={profileSelected ? 'page' : undefined}
+          onClick={() => navigate('profile')}><ProfileAvatar account={account} /></Button>
       </nav>
     </div>
   );

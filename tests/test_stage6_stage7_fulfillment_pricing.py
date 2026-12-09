@@ -7,8 +7,10 @@ from app.database import Base
 from app.fulfillment.mock import MockFulfillmentProvider
 from app.fulfillment.service import FulfillmentService
 from app.models.catalog import Category, Product
-from app.models.order import Order, OrderStatus, PaymentProviderType
-from app.models.user import User
+from sqlalchemy import select
+from app.models.order import OrderEvent, Order, OrderStatus, PaymentProviderType
+from app.models.user import SurveyReward, User
+from app.api.v1.auth import claim_survey, SurveyAnswers
 from app.services.pricing import CircuitBreakerException, PricingService
 
 
@@ -42,7 +44,8 @@ def test_circuit_breaker_volatility_detection():
 
 
 @pytest.mark.asyncio
-async def test_fulfillment_successful_lifecycle():
+@pytest.mark.parametrize("with_bonus", [False, True])
+async def test_fulfillment_successful_lifecycle(with_bonus):
     engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
     async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -86,6 +89,11 @@ async def test_fulfillment_successful_lifecycle():
         db.add(order)
         await db.commit()
 
+        if with_bonus:
+            answers = SurveyAnswers(source="friends", name="Иван", username="ivan_stars")
+            for _ in range(2):
+                assert await claim_survey(answers, user, db) == {"claimed": True, "balance": 10}
+
         # Run fulfillment with mock provider
         mock_provider = MockFulfillmentProvider(should_fail=False)
         service = FulfillmentService(provider=mock_provider)
@@ -97,6 +105,11 @@ async def test_fulfillment_successful_lifecycle():
         assert order.status == OrderStatus.COMPLETED
         assert order.fulfillment_tx_hash is not None
         assert "mock_tx_stars" in order.fulfillment_tx_hash
+        event = await db.scalar(select(OrderEvent).where(OrderEvent.to_status == OrderStatus.COMPLETED))
+        assert event.details["details"]["stars"] == (110 if with_bonus else 100)
+        if with_bonus:
+            assert await claim_survey(answers, user, db) == {"claimed": True, "balance": 0}
+            assert (await db.get(SurveyReward, user.id)).redeemed_order_id == order.id
 
 
 @pytest.mark.asyncio
@@ -144,6 +157,8 @@ async def test_fulfillment_failure_switches_to_refund_pending():
         db.add(order)
         await db.commit()
 
+        answers = SurveyAnswers(source="search", name="Иван", username="ivan_stars")
+        await claim_survey(answers, user, db)
         # Run fulfillment with failing mock provider
         failing_provider = MockFulfillmentProvider(should_fail=True)
         service = FulfillmentService(provider=failing_provider)
@@ -155,3 +170,4 @@ async def test_fulfillment_failure_switches_to_refund_pending():
         # MUST transition to REFUND_PENDING
         assert order.status == OrderStatus.REFUND_PENDING
         assert order.fulfillment_error is not None
+        assert (await db.get(SurveyReward, user.id)).redeemed_order_id is None

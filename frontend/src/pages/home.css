@@ -210,11 +210,8 @@
 }
 
 .sterling-bottom-nav .lg-tab-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  font-size: 11px;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
