@@ -3,8 +3,8 @@
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
-  padding-top: calc(24px + max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)));
-  padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px)));
+  padding-top: calc(24px + calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px)));
+  padding-bottom: calc(84px + calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px)));
   background: #010207;
   color: #fdfefe;
   color-scheme: dark;

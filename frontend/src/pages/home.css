@@ -10,8 +10,8 @@
   --sterling-white: #e5edf8;
   --sterling-silver: #b8c8e0;
   --sterling-inline: clamp(20px, 6vw, 36px);
-  --sterling-top: max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
-  --sterling-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  --sterling-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --sterling-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
   min-height: 100vh;
   min-height: 100dvh;
   color: var(--sterling-ice);
@@ -198,7 +198,7 @@
   position: fixed;
   z-index: 50;
   width: max-content;
-  bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px)));
+  bottom: calc(12px + calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px)));
   left: 50%;
   transform: translateX(-50%);
   display: flex;

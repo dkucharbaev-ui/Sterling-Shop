@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 
 export interface TelegramProfile {
   id: number;
@@ -16,12 +16,20 @@ export function useTelegram() {
   const [initData, setInitData] = useState<string>('');
   const [isDark, setIsDark] = useState<boolean>(true);
 
+  const fullscreenRequested = useRef(false);
+
   useEffect(() => {
     const webapp = (window as any).Telegram?.WebApp;
     setReady(true);
     if (webapp) {
       webapp.ready();
-      webapp.expand();
+      if (!webapp.isFullscreen && !fullscreenRequested.current) {
+        webapp.expand();
+        if (webapp.platform !== 'unknown' && webapp.isVersionAtLeast?.('8.0') && webapp.requestFullscreen) {
+          fullscreenRequested.current = true;
+          webapp.requestFullscreen();
+        }
+      }
       setTg(webapp);
       setInitData(webapp.initData || '');
       setUser(webapp.initDataUnsafe?.user || null);
