@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1022 1538" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2=".95" y2=".6">
+      <stop stop-color="#10192d"/><stop offset=".22" stop-color="#192945"/><stop offset=".55" stop-color="#253e65"/><stop offset=".84" stop-color="#20365a"/><stop offset="1" stop-color="#192b4b"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".7" y1=".1" x2=".26" y2=".75">
+      <stop stop-color="#294773"/><stop offset=".5" stop-color="#385784"/><stop offset="1" stop-color="#415f88"/>
+    </linearGradient>
+    <linearGradient id="deep" x1=".4" y1="0" x2=".55" y2="1">
+      <stop stop-color="#0b1325"/><stop offset=".38" stop-color="#1b3052"/><stop offset="1" stop-color="#080f20"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".55" y1=".4" x2=".37" y2=".98">
+      <stop stop-color="#0d182e"/><stop offset=".6" stop-color="#192d50"/><stop offset="1" stop-color="#355683"/>
+    </linearGradient>
+  </defs>
+  <rect width="1022" height="1538" fill="url(#sky)"/>
+  <path d="M0 700Q310 718 453 1020C547 1235 689 1269 791 1167C881 1070 912 960 1022 860V1538H0Z" fill="url(#rim)"/>
+  <path d="M0 1016C206 922 332 1067 457 1160C572 1249 687 1271 791 1167C881 1070 912 960 1022 860V1538H0Z" fill="url(#deep)"/>
+  <path d="M440 1146C568 1248 687 1271 791 1167C881 1070 912 960 1022 860V1380C803 1468 573 1342 440 1146Z" fill="url(#fold)"/>
+</svg>

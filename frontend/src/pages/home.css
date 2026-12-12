@@ -1,14 +1,7 @@
 .sterling-shell {
-  --sterling-black: #010207;
-  --sterling-midnight: #0e162b;
-  --sterling-navy: #192039;
-  --sterling-deep: #2c4d84;
-  --sterling-royal: #4773c3;
-  --sterling-electric: #5f93ea;
-  --sterling-soft: #7aa6f0;
-  --sterling-ice: #fdfefe;
-  --sterling-white: #e5edf8;
-  --sterling-silver: #b8c8e0;
+  --sterling-black: #000;
+  --sterling-ice: #fff;
+  --sterling-white: #e5e5e5;
   --sterling-inline: clamp(20px, 6vw, 36px);
   --sterling-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
   --sterling-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
@@ -16,12 +9,13 @@
   min-height: 100dvh;
   color: var(--sterling-ice);
   color-scheme: dark;
-  background: radial-gradient(ellipse at 50% 45%, var(--sterling-navy), var(--sterling-black) 72%);
+  background: radial-gradient(ellipse at 50% 45%, #101010, var(--sterling-black) 72%);
 }
 
 .sterling-home {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   width: min(100%, 480px);
@@ -39,7 +33,7 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background: #192543;
+  background: var(--sterling-black);
 }
 
 .sterling-home__gradient {
@@ -50,22 +44,47 @@
 }
 
 .sterling-home__art {
-  position: absolute;
-  inset: max(31%, calc(220px + var(--sterling-top))) 0 16%;
-  overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse 52% 53% at 52% 50%, #000 41%, transparent 97%);
-  mask-image: radial-gradient(ellipse 52% 53% at 52% 50%, #000 41%, transparent 97%);
+  position: relative;
+  flex: 1 0 165px;
+  margin-inline: calc(-1 * var(--sterling-inline));
   mix-blend-mode: screen;
+  pointer-events: none;
 }
 
+/* Let the lower bevel tuck under the primary action, even on short screens. */
 .sterling-home__art img {
   position: absolute;
-  top: 50%;
-  left: 52%;
-  width: min(243%, 1040px);
+  bottom: clamp(-48px, -5vh, -30px);
+  width: 106%;
   max-width: none;
-  height: auto;
-  transform: translate(-50%, -45%);
+  left: -3%;
+  height: calc(100% + 28px);
+  mix-blend-mode: screen;
+  filter: url(#coin-satin);
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.sterling-home__art::before,
+.sterling-home__art::after {
+  content: '';
+  position: absolute;
+  width: 77%;
+  aspect-ratio: 1;
+  background: url('../assets/sterling-platinum.webp') center / contain no-repeat;
+  opacity: .145;
+  filter: blur(1px);
+}
+
+.sterling-home__art::before {
+  right: 84%;
+  bottom: 11%;
+  transform: scaleX(-1);
+}
+
+.sterling-home__art::after {
+  left: 83%;
+  bottom: -5%;
 }
 
 .sterling-home__header {
@@ -87,12 +106,14 @@
   width: 36px;
   height: 36px;
   overflow: hidden;
-  border: 1px solid #4773c366;
+  border: 1px solid #ffffff30;
   border-radius: 10px;
-  background: var(--sterling-royal);
+  background: #111;
 }
 
 .sterling-home__mark img {
+  transform: scale(1.2);
+  filter: brightness(1.22);
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -122,11 +143,10 @@
 }
 
 .sterling-home__actions {
+  position: relative;
   display: grid;
   gap: 9px;
   margin-inline: -8px;
-  margin-top: auto;
-  padding-top: clamp(135px, 24vh, 236px);
 }
 
 .sterling-home__legal {
@@ -146,7 +166,7 @@
   line-height: 16px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: #b8c8e0a6;
+  text-decoration-color: #cccccca6;
 }
 
 @keyframes sterling-home-fade-up {
@@ -172,25 +192,36 @@
   }
 }
 
-.sterling-home .sterling-action {
+.sterling-home__actions > button {
   display: flex;
-  min-height: 56px;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 10px 19px;
+  justify-content: space-between;
+  min-height: 56px;
   border-radius: 17px;
+  padding: 12px 21px;
+  font-size: 16px;
+  font-weight: 650;
   text-align: left;
-  font-size: 15px;
-  font-weight: 660;
 }
 
-.sterling-home .sterling-action--primary {
-  color: var(--sterling-midnight);
+.sterling-home__buy {
+  color: #141414;
+  background: #f2f2f2;
+  box-shadow: 0 4px 16px #0003;
 }
 
-.sterling-home .sterling-action--glass {
-  color: var(--sterling-ice);
+.sterling-home__buy:active { background: #dbdbdb; }
+.sterling-home__buy:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.sterling-home__actions .prism-button__lens { opacity: .82; }
+
+.sterling-home__actions .prism-button:enabled:active {
+  transform: none;
+  background: #222;
+}
+
+.sterling-home__actions .prism-button:active .prism-button__lens {
+  opacity: .7;
 }
 
 .sterling-dock {
@@ -210,23 +241,28 @@
 }
 
 .sterling-bottom-nav .lg-tab-label {
-  font-size: 11px;
-  line-height: 1.15;
-  white-space: nowrap;
+  @apply sr-only;
 }
 
-.sterling-shell .sterling-action:focus-visible {
-  outline: 2px solid #fdfefe;
-  outline-offset: 3px;
+.sterling-bottom-nav .dock-star {
+  width: 25px;
+  height: 25px;
+  background: currentColor;
+  mask: url('../assets/telegram-stars.svg') center / contain no-repeat;
+}
+
+.sterling-bottom-nav .lg-tab-icon > svg {
+  width: 28px;
+  height: 28px;
 }
 
 @media (min-width: 540px) {
   .sterling-home__scene {
-    border-inline: 1px solid #7aa6f02e;
+    border-inline: 1px solid #ffffff20;
   }
 }
 
-@media (max-height: 650px) {
+@media (max-height: 700px) {
   .sterling-home__intro {
     margin-top: 21px;
   }
@@ -235,15 +271,7 @@
     font-size: clamp(23px, 8vw, 37px);
   }
 
-  .sterling-home__actions {
-    padding-top: 112px;
-  }
-
-  .sterling-home .sterling-action {
-    min-height: 52px;
-  }
-
-  .sterling-home__art img { width: min(206%, 790px); }
+  .sterling-home__actions > button { min-height: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -268,18 +296,21 @@
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-
-/* The filtered icon copy sits above the lens paint while the tab is held. */
-.sterling-bottom-nav[data-lifted] {
-  --lg-lens: rgb(207 219 243 / 62%);
-}
-
-.sterling-bottom-nav[data-lifted] .lg-tab-lensed {
+/* The lifted selection is neutral. Glisse separates the icon's color channels
+   according to the local bend in its moving refraction mask. */
+.sterling-bottom-nav[data-lensing] .lg-tab-lensed {
   z-index: 3;
-  color: #192543;
+  color: var(--dock-ink);
   pointer-events: none;
 }
 
-.sterling-bottom-nav[data-lifted] .lg-tab-row {
-  color: #192543;
+@media (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+  .sterling-bottom-nav[data-lifted] {
+    --lg-lens: rgb(224 224 224 / 62%);
+  }
+
+  .sterling-bottom-nav .lg-tab-lens {
+    --lg-lens-shine: -1;
+    --lg-tab-dispersion: 6;
+  }
 }

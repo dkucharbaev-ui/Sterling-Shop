@@ -10,6 +10,8 @@ import { Checkout } from './pages/Checkout';
 import { Orders } from './pages/Orders';
 import { Support } from './pages/Support';
 import { Admin } from './pages/Admin';
+import { usePickerGlass } from './glass/usePickerGlass';
+import { DockLens } from './DockLens';
 import { Home } from './pages/Home';
 import { VpnSetup } from './pages/VpnSetup';
 import { Profile, ProfileAvatar } from './pages/Profile';
@@ -17,13 +19,19 @@ import './pages/purchase.css';
 
 import { ChevronLeft, ShieldCheck, ArrowUpRight } from 'lucide-react';
 
-import starsMark from './assets/telegram-stars.svg';
-import premiumMark from './assets/telegram-premium.svg';
 import bannerImage from './assets/sterling-channel.jpg';
 
 const navigation = [
-  { value: 'stars', label: 'Stars', icon: <img src={starsMark} alt="" width={22} height={22} /> },
-  { value: 'premium', label: 'Premium', icon: <img src={premiumMark} alt="" width={22} height={22} /> },
+  { value: 'stars', label: 'Stars', icon: <span aria-hidden="true" className="dock-star" /> },
+  {
+    value: 'premium',
+    label: 'Premium',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2.1 10.6 20.7 3c1.2-.5 2 .1 1.8 1.6l-3.1 15c-.3 1.5-1.1 1.8-2.3 1L11 16.1c-1-.7-.7-1.3 0-2l7.1-6.7c.5-.5.1-.8-.5-.4l-9.2 6.1c-.7.5-1.4.6-2.3.3l-4-1.2c-1.2-.4-1.2-1.1 0-1.6Z" />
+      </svg>
+    ),
+  },
   { value: 'vpn', label: 'VPN', icon: <ShieldCheck aria-hidden="true" /> },
 ];
 type TelegramTab = 'stars' | 'premium';
@@ -44,6 +52,7 @@ export default function App() {
 
   const isHome = activeTab === 'home';
   const isTelegram = activeTab === 'stars' || activeTab === 'premium';
+  const pickerRef = usePickerGlass(isTelegram);
   const section = activeTab === 'checkout' ? checkoutOrigin : activeTab;
   const profileSelected = section === 'profile' || section === 'admin';
   const account = telegramUser && currentUser?.id === telegramUser.id
@@ -185,7 +194,7 @@ export default function App() {
               </Button>
             </div>
           </aside>
-          <SegmentedControl aria-label="Товары Telegram" className="sterling-section-picker"
+          <SegmentedControl ref={pickerRef} aria-label="Товары Telegram" className="sterling-section-picker"
             items={[{value: 'stars', label: 'Stars'}, {value: 'premium', label: 'Premium'}]}
             value={activeTab} onValueChange={value => {
               if (value === 'stars' || value === 'premium') navigate(value);
@@ -248,7 +257,8 @@ export default function App() {
         </div>
       </main>
 
-      <nav className="sterling-dock" data-stars-flow={section === 'stars' || undefined} aria-label="Навигация магазина">
+      <nav className="sterling-dock" aria-label="Навигация магазина">
+        <DockLens />
         <TabBar
           aria-label="Товары"
           className="sterling-bottom-nav"

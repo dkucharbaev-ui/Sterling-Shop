@@ -1,3 +1,4 @@
+import { PrismButton } from '../glass/PrismButton';
 import { Glass, Button, Input, RadioGroup, SegmentedControl } from 'glisse';
 import React, { useState, useEffect } from 'react';
 import { User as UserIcon, CheckCircle2, AlertCircle, CreditCard, ChevronLeft, Loader2 } from 'lucide-react';
@@ -169,7 +170,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
       {/* Recipient Selection */}
       <Glass className="p-5 rounded-2xl sterling-purchase-surface space-y-4">
         <h3 className="font-bold text-sm flex items-center space-x-2">
-          <UserIcon className="w-4 h-4 text-blue-400" />
+          <UserIcon className="w-4 h-4 text-neutral-200" />
           <span>{ru.checkout.recipientTitle}</span>
         </h3>
 
@@ -187,7 +188,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
 
         {/* Username input */}
         <div>
-          <label htmlFor="checkout-recipient" className="text-xs text-slate-300 block mb-1.5">
+          <label htmlFor="checkout-recipient" className="text-xs text-neutral-300 block mb-1.5">
             {ru.checkout.recipientHint}
           </label>
           <Input
@@ -221,7 +222,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
       {/* Payment Provider Selection */}
       <Glass className="p-5 rounded-2xl sterling-purchase-surface space-y-3">
         <h3 className="font-bold text-sm flex items-center space-x-2">
-          <CreditCard className="w-4 h-4 text-blue-400" />
+          <CreditCard className="w-4 h-4 text-neutral-200" />
           <span>{ru.checkout.paymentMethodTitle}</span>
         </h3>
 
@@ -244,27 +245,27 @@ export const Checkout: React.FC<CheckoutProps> = ({
 
       {/* Order Summary & Notice */}
       <Glass className="sterling-purchase-surface p-5 space-y-2">
-        <h4 className="font-semibold text-xs text-slate-400 uppercase tracking-wider mb-2">
+        <h4 className="font-semibold text-xs text-neutral-400 uppercase tracking-wider mb-2">
           {ru.checkout.orderSummary}
         </h4>
         <div className="flex justify-between text-xs">
-          <span className="text-slate-400">{ru.checkout.item}</span>
+          <span className="text-neutral-400">{ru.checkout.item}</span>
           <span className="font-bold">{product.name} ({quantity} шт.)</span>
         </div>
         <div className="flex justify-between text-xs">
-          <span className="text-slate-400">{ru.checkout.recipient}</span>
+          <span className="text-neutral-400">{ru.checkout.recipient}</span>
           <span className="font-bold">@{recipientUsername || '...'}</span>
         </div>
-        {bonus > 0 && <div className="flex justify-between text-sm text-blue-200">
+        {bonus > 0 && <div className="flex justify-between text-sm text-neutral-200">
           <span>Бонус за опрос</span><strong>+{bonus} Stars</strong>
         </div>}
-        <div className="border-t border-slate-700/50 pt-2 flex justify-between text-base font-extrabold">
+        <div className="border-t border-neutral-700/50 pt-2 flex justify-between text-base font-extrabold">
           <span>{ru.checkout.total}</span>
           <span className="sterling-purchase-total">
             {product.estimated_price_rub ? `${(product.estimated_price_rub * (quantity / (product.default_quantity || 1))).toFixed(0)} ₽` : '...'}
           </span>
         </div>
-        <p className="text-[11px] text-slate-400 text-center pt-2">
+        <p className="text-[11px] text-neutral-400 text-center pt-2">
           ⏱️ {ru.checkout.orderTimeoutNotice}
         </p>
       </Glass>
@@ -275,7 +276,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
         </div>
       )}
       {!canPurchase && (
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-neutral-300">
           {product.id.startsWith('mock-') ? 'Каталог магазина недоступен. Сейчас открыт предпросмотр.' : 'Для оплаты откройте магазин из Telegram.'}
         </p>
       )}
@@ -289,16 +290,13 @@ export const Checkout: React.FC<CheckoutProps> = ({
           event.currentTarget.style.setProperty('--wave-y', event.detail ? `${event.clientY - box.top}px` : '50%');
         }}
       >
-        <Button
+        <PrismButton
           onClick={handleCreateOrder}
           disabled={!canPurchase || validating || !isValidated || Boolean(validationError)}
           loading={submitting}
-          variant="filled"
-          size="lg"
-          className="sterling-glass-primary w-full"
         >
           {submitting ? 'Создание счёта...' : ru.common.pay}
-        </Button>
+        </PrismButton>
         <span className="sterling-pay__wave" aria-hidden="true" />
       </div>
     </div>

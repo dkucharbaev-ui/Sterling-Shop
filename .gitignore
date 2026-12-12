@@ -4,3 +4,10 @@ __pycache__/
 .DS_Store
 *.db
 .pytest_cache/
+
+.env.*
+!.env.example
+*.db.backup
+node_modules/
+dist/
+.vercel/

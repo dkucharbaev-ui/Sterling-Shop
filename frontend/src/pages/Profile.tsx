@@ -1,3 +1,4 @@
+import { PrismButton } from '../glass/PrismButton';
 import { useState, useEffect, type ReactNode } from 'react';
 import { Glass, Button, SegmentedControl } from 'glisse';
 import { Shield, UserRound } from 'lucide-react';
@@ -50,13 +51,13 @@ export function Profile({ account, authenticated, openLink, orders, support, onA
         </div>
         <div className="min-w-0">
           <h2 className="break-words text-lg font-bold">{name || 'Гость'}</h2>
-          {account?.username && <p className="break-words text-sm text-blue-200">@{account.username}</p>}
+          {account?.username && <p className="break-words text-sm text-neutral-200">@{account.username}</p>}
           {account ? (
-            <p className="mt-1 text-xs text-slate-300">
+            <p className="mt-1 text-xs text-neutral-300">
               Telegram ID {account.id}{account.is_premium && ' · Premium'}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-slate-300">Открой Mini App в Telegram, чтобы увидеть свой аккаунт.</p>
+            <p className="mt-1 text-xs text-neutral-300">Открой Mini App в Telegram, чтобы увидеть свой аккаунт.</p>
           )}
         </div>
       </Glass>
@@ -69,7 +70,7 @@ export function Profile({ account, authenticated, openLink, orders, support, onA
             ['premium', 'Подписок Premium'], ['vpn_days', 'Дней подписки VPN'],
           ] as const).map(([key, label]) => (
             <div key={key} className="flex flex-col-reverse gap-1">
-              <dt className="text-xs text-[#b8c8e0]">{label}</dt>
+              <dt className="text-xs text-neutral-300">{label}</dt>
               <dd className="text-2xl font-semibold tabular-nums">{overview?.[key].toLocaleString('ru-RU') ?? '—'}</dd>
             </div>
           ))}
@@ -79,14 +80,14 @@ export function Profile({ account, authenticated, openLink, orders, support, onA
 
       <Glass className="sterling-purchase-surface p-5 space-y-3">
         <h2 className="font-semibold">Пригласить друзей</h2>
-        <p className="text-sm text-[#b8c8e0]">{overview
+        <p className="text-sm text-neutral-300">{overview
           ? `По твоей ссылке зарегистрировались: ${overview.invited}`
           : 'Приглашения учитываются при первой регистрации в магазине.'}</p>
-        <Button disabled={!overview} onClick={() => {
+        <PrismButton disabled={!overview} onClick={() => {
           if (overview) openLink('https://t.me/share/url?' + new URLSearchParams({
             url: overview.invite_url, text: 'Приглашаю в Sterling Shop',
           }));
-        }}>Поделиться ссылкой</Button>
+        }}>Поделиться ссылкой</PrismButton>
       </Glass>
 
       <SegmentedControl

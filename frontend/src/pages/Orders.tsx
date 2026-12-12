@@ -1,3 +1,4 @@
+import { PrismButton } from '../glass/PrismButton';
 import { Glass, Button } from 'glisse';
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, ExternalLink, AlertCircle, Smile, Clock, Loader2, CircleCheck } from 'lucide-react';
@@ -91,10 +92,10 @@ export const Orders: React.FC<OrdersProps> = ({
 
       {orders.length === 0 && !loading && (
         <Glass className="p-8 rounded-2xl text-center sterling-purchase-surface">
-          <p className="text-sm text-slate-400">{ru.orders.empty}</p>
+          <p className="text-sm text-neutral-400">{ru.orders.empty}</p>
         </Glass>
       )}
-      {paymentNotice && <p className="text-sm text-slate-200" role="status">{paymentNotice}</p>}
+      {paymentNotice && <p className="text-sm text-neutral-200" role="status">{paymentNotice}</p>}
 
       <div className="space-y-3">
         {orders.map((o) => (
@@ -103,7 +104,7 @@ export const Orders: React.FC<OrdersProps> = ({
             className="p-4 rounded-2xl border sterling-purchase-surface space-y-3"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-400">
+              <span className="text-xs font-bold text-neutral-400">
                 Заказ #{o.order_number}
               </span>
               <OrderBadge status={o.status} />
@@ -111,35 +112,35 @@ export const Orders: React.FC<OrdersProps> = ({
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <span className="text-slate-400 block">Получатель:</span>
-                <span className="font-semibold text-slate-200">@{o.recipient_username}</span>
+                <span className="text-neutral-400 block">Получатель:</span>
+                <span className="font-semibold text-neutral-200">@{o.recipient_username}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Количество:</span>
-                <span className="font-semibold text-slate-200">{o.quantity} шт.</span>
+                <span className="text-neutral-400 block">Количество:</span>
+                <span className="font-semibold text-neutral-200">{o.quantity} шт.</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Сумма:</span>
-                <span className="font-bold text-blue-400">{o.fiat_amount} {o.fiat_currency}</span>
+                <span className="text-neutral-400 block">Сумма:</span>
+                <span className="font-bold text-neutral-200">{o.fiat_amount} {o.fiat_currency}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Оплата через:</span>
-                <span className="font-semibold text-slate-200">{o.payment_provider}</span>
+                <span className="text-neutral-400 block">Оплата через:</span>
+                <span className="font-semibold text-neutral-200">{o.payment_provider}</span>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="pt-3 border-t border-slate-700/40 flex flex-wrap items-center gap-2">
+            <div className="pt-3 border-t border-neutral-700/40 flex flex-wrap items-center gap-2">
               {(o.status === 'CREATED' || o.status === 'AWAITING_PAYMENT') && o.payment_url && (
-                <Button
+                <PrismButton compact
                   onClick={() => {
                     haptic('medium');
                     openLink(o.payment_url!);
                   }}
-                  variant="filled" size="sm" icon={<ExternalLink aria-hidden="true" />}
                 >
+                  <ExternalLink aria-hidden="true" />
                   <span>Оплатить счёт</span>
-                </Button>
+                </PrismButton>
               )}
               {o.status === 'AWAITING_PAYMENT' && o.payment_provider === 'COINSO' && o.payment_url && (
                 <Button

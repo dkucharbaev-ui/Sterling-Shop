@@ -1,9 +1,9 @@
-import sterlingGradient from '../assets/sterling-gradient.svg';
-import { Button } from 'glisse';
+import { PrismButton } from '../glass/PrismButton';
+import sterlingGradient from '../assets/home-gradient.svg';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { ru } from '../i18n/ru';
-import sterlingCoins from '../assets/sterling-coins.jpg';
-import sterlingMark from '../assets/telegram-cloud-photo-size-2-5222311281820378152-y.jpg';
+import platinumCoin from '../assets/sterling-platinum.webp';
+import sterlingMark from '../assets/sterling-glass.webp';
 import './home.css';
 
 interface HomeProps {
@@ -16,9 +16,6 @@ export function Home({ onBuyStars, onOpenVpn }: HomeProps) {
     <main className="sterling-home" aria-labelledby="sterling-title">
       <div className="sterling-home__scene" aria-hidden="true">
         <img className="sterling-home__gradient" src={sterlingGradient} alt="" data-glisse-backdrop="" />
-        <div className="sterling-home__art">
-          <img src={sterlingCoins} alt="" data-glisse-backdrop />
-        </div>
       </div>
 
       <header className="sterling-home__header">
@@ -37,25 +34,34 @@ export function Home({ onBuyStars, onOpenVpn }: HomeProps) {
         <p>{ru.home.intro}</p>
       </div>
 
+      <div className="sterling-home__art" aria-hidden="true">
+        <svg width="0" height="0" className="absolute">
+          <defs>
+            {/* Diffuse the highlights while preserving the fine engraving and black backdrop. */}
+            <filter id="coin-satin" colorInterpolationFilters="sRGB">
+              <feGaussianBlur stdDeviation="3" />
+              <feComposite in2="SourceGraphic" operator="arithmetic" k2=".36" k3=".64" />
+              <feColorMatrix type="saturate" values=".57" />
+              <feComponentTransfer>
+                <feFuncR type="table" tableValues="0 .2 .29 .36 .43 .5 .58 .69 .79" />
+                <feFuncG type="table" tableValues="0 .2 .29 .36 .43 .5 .58 .69 .79" />
+                <feFuncB type="table" tableValues="0 .2 .29 .36 .43 .5 .58 .69 .79" />
+              </feComponentTransfer>
+            </filter>
+          </defs>
+        </svg>
+        <img src={platinumCoin} alt="" />
+      </div>
+
       <div className="sterling-home__actions">
-        <Button
-          type="button"
-          variant="filled"
-          tint="#e5edf8"
-          className="sterling-action sterling-action--primary"
-          onClick={onBuyStars}
-        >
+        <button type="button" className="sterling-home__buy" onClick={onBuyStars}>
           <span>{ru.home.buyStars}</span>
           <ArrowUpRight size={19} aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          className="sterling-action sterling-action--glass"
-          onClick={onOpenVpn}
-        >
+        </button>
+        <PrismButton fluid onClick={onOpenVpn}>
           <span>{ru.home.chooseVpn}</span>
           <ShieldCheck size={18} aria-hidden="true" />
-        </Button>
+        </PrismButton>
       </div>
       <footer className="sterling-home__legal">
         <a href="https://telegra.ph/Polzovatelskoe-soglashenie-11-17-65" target="_blank" rel="noopener noreferrer">

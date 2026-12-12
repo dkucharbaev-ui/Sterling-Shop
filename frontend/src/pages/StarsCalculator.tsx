@@ -1,3 +1,4 @@
+import { PrismButton } from '../glass/PrismButton';
 import React, { useState, useEffect } from 'react';
 import { Glass, Button, Input, Slider } from 'glisse';
 import telegramStars from "../assets/telegram-stars.svg";
@@ -63,19 +64,19 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="stars-calculator">
       {/* Title */}
       <div>
         <h2 className="text-xl font-bold flex items-center space-x-2">
           <img src={telegramStars} alt="" width={28} height={28} />
           <span>{ru.calculator.title}</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">{ru.calculator.subtitle}</p>
+        <p className="text-xs text-neutral-400 mt-1">{ru.calculator.subtitle}</p>
       </div>
 
       {/* Preset Buttons */}
       <div>
-        <p id="stars-presets-label" className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+        <p id="stars-presets-label" className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-2">
           Быстрый выбор
         </p>
         <div className="stars-presets grid grid-cols-3 gap-2" role="group" aria-labelledby="stars-presets-label">
@@ -101,7 +102,7 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
 
       {/* Custom Amount Input & Slider */}
       <Glass className="sterling-purchase-surface p-4">
-        <label htmlFor="stars-quantity" className="text-xs font-semibold text-slate-300 block mb-2">
+        <label htmlFor="stars-quantity" className="text-xs font-semibold text-neutral-300 block mb-2">
           {ru.calculator.customAmount}
         </label>
         <div className="flex items-center space-x-3 mb-3">
@@ -135,7 +136,7 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
               />
               <img src={telegramStars} alt="" width={21} height={21} />
             </div>
-            <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+            <div className="flex justify-between text-[11px] text-neutral-400 mt-1">
               <span>{minQuantity.toLocaleString('ru-RU')} Stars</span>
               <span>{sliderMax.toLocaleString('ru-RU')} Stars</span>
             </div>
@@ -145,9 +146,9 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
 
       {/* Price Summary Card */}
       <Glass className="sterling-purchase-surface p-4">
-        <div className="flex justify-between items-center text-xs text-slate-400 mb-1">
+        <div className="flex justify-between items-center text-xs text-neutral-400 mb-1">
           <span>{ru.calculator.pricePerStar}</span>
-          <span className="font-semibold text-slate-300">~{pricePerStar} ₽</span>
+          <span className="font-semibold text-neutral-300">~{pricePerStar} ₽</span>
         </div>
         <div className="flex justify-between items-center text-lg font-extrabold">
           <span>{ru.calculator.totalAmount}</span>
@@ -158,17 +159,17 @@ export const StarsCalculator: React.FC<StarsCalculatorProps> = ({
       </Glass>
 
       {/* Action Button */}
-      <Button
+      <PrismButton
+        fluid
         disabled={quantity < minQuantity || quantity > maxQuantity}
         onClick={() => {
           haptic('medium');
           onProceedToCheckout(product.id, quantity);
         }}
-        variant="filled" size="lg" className="sterling-glass-primary w-full"
       >
         <span>Перейти к оформлению</span>
         <ChevronRight aria-hidden="true" />
-      </Button>
+      </PrismButton>
     </div>
   );
 };

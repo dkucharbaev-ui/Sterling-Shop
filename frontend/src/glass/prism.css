@@ -1,0 +1,119 @@
+.prism-button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  font-size: 16px;
+  border-radius: 999px;
+  background: #101010;
+  color: white;
+  font-weight: 650;
+  text-shadow: 0 1px 3px #000;
+  box-shadow: 0 6px 18px #0006;
+  transition: transform 140ms ease;
+}
+
+.prism-button__lens,
+.prism-button__lens canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.prism-button__lens {
+  z-index: -1;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px #fff2;
+}
+
+/* Static reflections for compact actions and WebViews without WebGPU. */
+.prism-button__lens:empty {
+  background:
+    radial-gradient(ellipse 31px 14px at 3% 77%, #f6faff, #769cff99 42%, #3417ce55 65%, transparent),
+    radial-gradient(ellipse 33px 24px at 0% 50%, #155aff55, transparent),
+    radial-gradient(ellipse 60px 11px at 94% 12%, #93c7ff99, #243aff60 45%, transparent),
+    radial-gradient(ellipse 45px 17px at 8% 0%, #ff516acd, #78cdbd66 52%, transparent),
+    radial-gradient(ellipse 64px 14px at 90% 2%, #bfe7ff, #365aff99 42%, transparent),
+    radial-gradient(ellipse 40px 22px at 96% 90%, #ff4465be, #d29d6b77 42%, #2c88ce44 66%, transparent);
+}
+
+.prism-button__lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background:
+    radial-gradient(ellipse 18% 55% at 9% 0%, #fff, #ff809f 26%, transparent 65%),
+    radial-gradient(ellipse 18% 65% at 4% 85%, white, #7bccff 25%, #3458ff90 44%, transparent 70%),
+    radial-gradient(ellipse 25% 80% at 92% 6%, white, #94caff 24%, #584eff65 52%, transparent 72%),
+    radial-gradient(ellipse 18% 65% at 93% 100%, #ffbf97, #ff4058 30%, transparent 72%),
+    linear-gradient(115deg, #fff8, #fff3 26%, #fffa 65%, #fff4 87%);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+
+.prism-button svg { width: 20px; height: 20px; }
+.prism-button--compact {
+  width: auto;
+  min-height: 44px;
+  min-width: 116px;
+  padding: 8px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  gap: 4px;
+}
+
+.prism-button--compact .prism-button__lens:empty {
+  background:
+    radial-gradient(ellipse 20px 10px at 6% 82%, #fff, #6899ff90 44%, transparent),
+    radial-gradient(ellipse 25px 10px at 16% 0%, #ff617986, #52b1bc4a 58%, transparent),
+    radial-gradient(ellipse 31px 10px at 85% 2%, #bddeffe0, #375aff99 40%, transparent),
+    radial-gradient(ellipse 24px 12px at 90% 96%, #ff416594, #df993b52 40%, transparent);
+}
+
+.prism-button--compact svg { width: 16px; height: 16px; }
+.prism-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.prism-button:disabled { opacity: .48; cursor: not-allowed; }
+.prism-button:enabled:active { transform: scale(.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-button:enabled:active { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .prism-button { background: #333; box-shadow: inset 0 0 0 1px white; }
+  .prism-button__lens { display: none; }
+}
+
+/* A clipped layer of light for WebViews without WebGPU. */
+@media (prefers-reduced-motion: no-preference) {
+  .prism-button[data-fluid] .prism-button__lens:empty::before {
+    content: '';
+    position: absolute;
+    inset: 0 -25%;
+    background:
+      radial-gradient(ellipse 16% 26% at 37% 3%, #fff9, #ff3a9155 43%, transparent),
+      radial-gradient(ellipse 14% 34% at 62% 100%, #fff9, #48dfff77 32%, #603cff55 56%, transparent),
+      radial-gradient(ellipse 10% 47% at 76% 10%, #99bfff88, transparent);
+    animation: prism-flow 9.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes prism-flow {
+  0% { transform: translateX(-16%) skewX(30deg); opacity: .33; }
+  31% { transform: translateX(3%) scaleY(1.22) skewX(-38deg); }
+  64% { transform: translateX(-5%) scaleY(.95) skewX(22deg); opacity: .5; }
+  100% { transform: translateX(15%) scaleY(1.09) skewX(-25deg); opacity: .28; }
+}

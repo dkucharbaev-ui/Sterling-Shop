@@ -1,5 +1,6 @@
+import { PrismButton } from '../glass/PrismButton';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Button, Glass } from 'glisse';
+import { Glass } from 'glisse';
 import { CalendarDays, ChevronDown, ChevronRight, Monitor, ShieldCheck, Smartphone, Tv } from 'lucide-react';
 
 const months = ['1 месяц', '3 месяца', '6 месяцев', '12 месяцев'];
@@ -22,9 +23,9 @@ function Wheel({ title, options, index, select, expanded, toggle, icon }: {
   function finish() { toggle(); trigger.current?.focus(); }
   const id = 'vpn-' + (title === 'Срок подписки' ? 'term' : 'device');
   return <div className="vpn-wheel">
-    <Button className="vpn-wheel__trigger" ref={trigger} aria-expanded={expanded} aria-controls={expanded ? id : undefined} onClick={toggle}>
+    <button type="button" className="vpn-wheel__trigger" ref={trigger} aria-expanded={expanded} aria-controls={expanded ? id : undefined} onClick={toggle}>
       {icon}<span><small>{title}</small><strong>{options[index]}</strong></span><ChevronDown size={18} />
-    </Button>
+    </button>
     {expanded && <div className="vpn-wheel__window">
       <ChevronRight className="vpn-wheel__pointer" size={16} aria-hidden="true" />
       <div id={id} ref={track} role="listbox" aria-label={title} aria-activedescendant={id + index} tabIndex={0} className="vpn-wheel__track"
@@ -56,9 +57,9 @@ export function VpnSetup({ openLink, haptic }: { openLink: (url: string) => void
       <Wheel title="Устройство" icon={<Icon />} options={devices} index={device} select={setDevice}
         expanded={picker === 'device'} toggle={() => setPicker(picker === 'device' ? null : 'device')} />
     </Glass>
-    <Button size="lg" variant="filled" className="sterling-glass-primary" onClick={() => {
+    <PrismButton onClick={() => {
       haptic('light');
       openLink('https://t.me/SterlingStarBot?start=vpn_' + [1, 3, 6, 12][term] + '_' + deviceKeys[device]);
-    }}>Продолжить в боте <ChevronRight size={17} /></Button>
+    }}>Продолжить в боте <ChevronRight size={17} /></PrismButton>
   </section>;
 }
