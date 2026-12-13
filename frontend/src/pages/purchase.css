@@ -521,7 +521,7 @@
   .sterling-channel, .sterling-section-picker,
   .sterling-bottom-nav > .lg-tab-bar-glass, .sterling-bottom-nav > .lg-tab-tint
 ),
-.stars-calculator img, .sterling-profile-card__avatar, .sterling-segments, .sterling-payment-options {
+.stars-calculator img, .sterling-segments, .sterling-payment-options {
   filter: grayscale(1);
 }
 
