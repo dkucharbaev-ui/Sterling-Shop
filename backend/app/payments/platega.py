@@ -72,7 +72,7 @@ class PlategaProvider(PaymentProvider):
         if not self.merchant_id or not self.secret_key:
             raise ValueError("Platega не настроен: укажите PLATEGA_MERCHANT_ID и PLATEGA_SECRET_KEY.")
 
-        bot_username = (settings.BOT_USERNAME or "SterlingStarBot").lstrip("@")
+        bot_username = (settings.BOT_USERNAME or "Ska1LStarsBot").lstrip("@")
         return_url = f"https://t.me/{bot_username}"
         customer_meta = self._build_customer_metadata(metadata)
 

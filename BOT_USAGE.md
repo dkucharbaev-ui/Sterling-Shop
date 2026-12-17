@@ -4,11 +4,11 @@
 
 До первого запуска бота обложка задаётся отдельно. В [@BotFather](https://t.me/BotFather) откройте `/mybots` → нужный бот → Edit Bot → Edit Description Picture и загрузите анимацию Mirror Shop. Текст описания задаётся через Edit Description. Эти настройки не меняются при деплое.
 
-По команде `/start` бот отправляет [приветственный ролик Mirror Shop](bot/bot/assets/mirror-start.mp4) через `sendAnimation` с подписью «Ну что, сравним? 👀». Под роликом расположены кнопка «Открыть мини-приложение» и ссылки на соглашение и политику конфиденциальности.
-Для запуска приложения в личном чате укажите публичный HTTPS-адрес фронтенда в `MINI_APP_URL`.
-В группах или без подходящего адреса кнопка ведёт на `https://t.me/<BOT_USERNAME>?startapp`. Для этого способа настройте Main Mini App в BotFather.
+По команде `/start` бот отправляет [зацикленный GIF Mirror Shop, 960×540](bot/bot/assets/mirror-start.gif) через `sendAnimation` с подписью «Ну что, сравним? 👀». Под роликом расположены кнопка «Открыть мини-приложение» и ссылки на соглашение и политику конфиденциальности.
+В личном чате кнопка открывает Mini App по адресу `https://sterling-shop.vercel.app/`. Для другого домена задайте публичный HTTPS-адрес фронтенда в `MINI_APP_URL`. Автовоспроизведение GIF зависит от настроек Telegram.
+В группах кнопка ведёт на `https://t.me/Ska1LStarsBot?startapp` по умолчанию. Для этого способа настройте Main Mini App в BotFather.
 
-Локальный исходник обложки до запуска находится в `brand/telegram/motion/cover.mm`. Для пересборки обложки на macOS с Command Line Tools, шрифтом Piala, FFmpeg с libx264 и gifski запустите `brand/telegram/motion/render.sh` из корня проекта. Скрипт сохраняет приветственный ролик `mirror-start.mp4` без изменений.
+Локальный исходник обложки до запуска находится в `brand/telegram/motion/cover.mm`. Для пересборки обложки на macOS с Command Line Tools, шрифтом Piala, FFmpeg с libx264 и gifski запустите `brand/telegram/motion/render.sh` из корня проекта. Скрипт сохраняет приветственный ролик `mirror-start.gif` без изменений.
 
 ---
 
@@ -19,9 +19,9 @@
 ```dotenv
 # --- Обязательные ---
 BOT_TOKEN=ваш_токен_от_BotFather
-BOT_USERNAME=имя_вашего_бота_без_собачки
+BOT_USERNAME=Ska1LStarsBot
 ADMIN_IDS=ваш_telegram_id
-MINI_APP_URL=https://store.example.com  # замените на адрес вашего мини-приложения
+MINI_APP_URL=https://sterling-shop.vercel.app/
 
 # --- Платёжные шлюзы ---
 CRYPTOBOT_API_TOKEN=токен_от_CryptoBot

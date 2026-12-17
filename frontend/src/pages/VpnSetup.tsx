@@ -59,7 +59,7 @@ export function VpnSetup({ openLink, haptic }: { openLink: (url: string) => void
     </Glass>
     <PrismButton onClick={() => {
       haptic('light');
-      openLink('https://t.me/SterlingStarBot?start=vpn_' + [1, 3, 6, 12][term] + '_' + deviceKeys[device]);
+      openLink('https://t.me/Ska1LStarsBot?start=vpn_' + [1, 3, 6, 12][term] + '_' + deviceKeys[device]);
     }}>Продолжить в боте <ChevronRight size={17} /></PrismButton>
   </section>;
 }
