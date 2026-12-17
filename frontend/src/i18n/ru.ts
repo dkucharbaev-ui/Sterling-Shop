@@ -1,6 +1,6 @@
 export const ru = {
   common: {
-    appName: "Psycho Stars",
+    appName: "Mirror Shop",
     loading: "Загрузка...",
     error: "Произошла ошибка",
     retry: "Повторить",
@@ -17,7 +17,6 @@ export const ru = {
     copied: "Скопировано!",
   },
   home: {
-    brandName: "Sterling Shop",
     headline: ["Звёзды", "и Premium", "для Telegram"],
     intro: "Для себя или в подарок",
     buyStars: "Купить Stars",

@@ -38,10 +38,10 @@ export const Support: React.FC<SupportProps> = ({ haptic }) => {
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold flex items-center space-x-2">
-          <HelpCircle className="w-5 h-5 text-neutral-200" />
+          <HelpCircle className="w-5 h-5 text-ivory" />
           <span>{ru.home.faq}</span>
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">Ответы на популярные вопросы о покупке и доставке</p>
+        <p className="text-xs text-muted mt-1">Ответы на популярные вопросы о покупке и доставке</p>
       </div>
 
       <div className="space-y-2.5">
@@ -59,9 +59,9 @@ export const Support: React.FC<SupportProps> = ({ haptic }) => {
                 className="sterling-faq-trigger"
               >
                 <span>{faq.q}</span>
-                {isOpen ? <ChevronUp className="w-4 h-4 text-neutral-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-neutral-400 shrink-0" />}
+                {isOpen ? <ChevronUp className="w-4 h-4 text-muted shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted shrink-0" />}
               </Button>
-              <div id={`faq-${idx}`} hidden={!isOpen} className="px-4 pb-4 text-xs text-neutral-300 leading-relaxed pt-3">
+              <div id={`faq-${idx}`} hidden={!isOpen} className="px-4 pb-4 text-xs text-secondary leading-relaxed pt-3">
                   {faq.a}
               </div>
             </Glass>
@@ -71,11 +71,11 @@ export const Support: React.FC<SupportProps> = ({ haptic }) => {
 
       {/* Operator button */}
       <Glass className="p-6 rounded-2xl text-center sterling-purchase-surface space-y-3">
-        <div className="w-12 h-12 rounded-full bg-white/10 text-neutral-200 mx-auto flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-ivory/10 text-ivory mx-auto flex items-center justify-center">
           <MessageCircle className="w-6 h-6" />
         </div>
         <h3 className="font-bold text-base">Остались вопросы?</h3>
-        <p className="text-xs text-neutral-400 max-w-xs mx-auto">
+        <p className="text-xs text-muted max-w-xs mx-auto">
           Наша служба заботы на связи 24/7 и с радостью ответит на любые вопросы
         </p>
         <a

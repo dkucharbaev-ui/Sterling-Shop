@@ -170,7 +170,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
       {/* Recipient Selection */}
       <Glass className="p-5 rounded-2xl sterling-purchase-surface space-y-4">
         <h3 className="font-bold text-sm flex items-center space-x-2">
-          <UserIcon className="w-4 h-4 text-neutral-200" />
+          <UserIcon className="w-4 h-4 text-ivory" />
           <span>{ru.checkout.recipientTitle}</span>
         </h3>
 
@@ -188,7 +188,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
 
         {/* Username input */}
         <div>
-          <label htmlFor="checkout-recipient" className="text-xs text-neutral-300 block mb-1.5">
+          <label htmlFor="checkout-recipient" className="text-xs text-secondary block mb-1.5">
             {ru.checkout.recipientHint}
           </label>
           <Input
@@ -203,16 +203,16 @@ export const Checkout: React.FC<CheckoutProps> = ({
             className="w-full"
             icon={<span aria-hidden="true">@</span>}
             trailing={validating ? <Loader2 className="animate-spin" aria-hidden="true" /> :
-              isValidated ? <CheckCircle2 className="text-emerald-400" aria-hidden="true" /> :
-              validationError ? <AlertCircle className="text-red-400" aria-hidden="true" /> : undefined}
+              isValidated ? <CheckCircle2 className="text-success" aria-hidden="true" /> :
+              validationError ? <AlertCircle className="text-error" aria-hidden="true" /> : undefined}
           />
           {validationError && (
-            <p className="text-xs text-red-400 mt-1.5 flex items-center space-x-1">
+            <p className="text-xs text-error mt-1.5 flex items-center space-x-1">
               <span>{validationError}</span>
             </p>
           )}
           {isValidated && (
-            <p className="text-xs text-emerald-400 mt-1.5 flex items-center space-x-1">
+            <p className="text-xs text-success mt-1.5 flex items-center space-x-1">
               <span>{ru.checkout.usernameValid}</span>
             </p>
           )}
@@ -222,7 +222,7 @@ export const Checkout: React.FC<CheckoutProps> = ({
       {/* Payment Provider Selection */}
       <Glass className="p-5 rounded-2xl sterling-purchase-surface space-y-3">
         <h3 className="font-bold text-sm flex items-center space-x-2">
-          <CreditCard className="w-4 h-4 text-neutral-200" />
+          <CreditCard className="w-4 h-4 text-ivory" />
           <span>{ru.checkout.paymentMethodTitle}</span>
         </h3>
 
@@ -245,38 +245,38 @@ export const Checkout: React.FC<CheckoutProps> = ({
 
       {/* Order Summary & Notice */}
       <Glass className="sterling-purchase-surface p-5 space-y-2">
-        <h4 className="font-semibold text-xs text-neutral-400 uppercase tracking-wider mb-2">
+        <h4 className="font-semibold text-xs text-muted uppercase tracking-wider mb-2">
           {ru.checkout.orderSummary}
         </h4>
         <div className="flex justify-between text-xs">
-          <span className="text-neutral-400">{ru.checkout.item}</span>
+          <span className="text-muted">{ru.checkout.item}</span>
           <span className="font-bold">{product.name} ({quantity} шт.)</span>
         </div>
         <div className="flex justify-between text-xs">
-          <span className="text-neutral-400">{ru.checkout.recipient}</span>
+          <span className="text-muted">{ru.checkout.recipient}</span>
           <span className="font-bold">@{recipientUsername || '...'}</span>
         </div>
-        {bonus > 0 && <div className="flex justify-between text-sm text-neutral-200">
+        {bonus > 0 && <div className="flex justify-between text-sm text-ivory">
           <span>Бонус за опрос</span><strong>+{bonus} Stars</strong>
         </div>}
-        <div className="border-t border-neutral-700/50 pt-2 flex justify-between text-base font-extrabold">
+        <div className="border-t border-line pt-2 flex justify-between text-base font-extrabold">
           <span>{ru.checkout.total}</span>
           <span className="sterling-purchase-total">
             {product.estimated_price_rub ? `${(product.estimated_price_rub * (quantity / (product.default_quantity || 1))).toFixed(0)} ₽` : '...'}
           </span>
         </div>
-        <p className="text-[11px] text-neutral-400 text-center pt-2">
+        <p className="text-[11px] text-muted text-center pt-2">
           ⏱️ {ru.checkout.orderTimeoutNotice}
         </p>
       </Glass>
 
       {error && (
-        <div className="p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-xs text-red-400 text-center">
+        <div className="p-3 rounded-xl bg-error/10 border border-error/30 text-xs text-error text-center">
           {error}
         </div>
       )}
       {!canPurchase && (
-        <p className="text-sm text-neutral-300">
+        <p className="text-sm text-secondary">
           {product.id.startsWith('mock-') ? 'Каталог магазина недоступен. Сейчас открыт предпросмотр.' : 'Для оплаты откройте магазин из Telegram.'}
         </p>
       )}

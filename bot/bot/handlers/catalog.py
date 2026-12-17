@@ -7,7 +7,7 @@ from sqlalchemy import update
 from aiogram import Router, types, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from aiogram.filters import Command
+from aiogram.filters import Command, CommandStart
 
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "backend"))
@@ -343,7 +343,7 @@ async def quick_star_qty_cb(cb: types.CallbackQuery, state: FSMContext):
 
 
 # ── Ввод количества звёзд сообщением ──
-@router.message(OrderFlow.entering_quantity)
+@router.message(OrderFlow.entering_quantity, ~CommandStart())
 async def enter_quantity_message(msg: types.Message, state: FSMContext):
     text = (msg.text or "").strip()
     if text.startswith("/"):
@@ -405,7 +405,7 @@ async def recipient_from_button_cb(cb: types.CallbackQuery, state: FSMContext):
 
 
 # ── Ввод получателя текстом ──
-@router.message(OrderFlow.entering_recipient)
+@router.message(OrderFlow.entering_recipient, ~CommandStart())
 async def enter_recipient_message(msg: types.Message, state: FSMContext):
     text = (msg.text or "").strip()
     if text.startswith("/"):

@@ -3,7 +3,7 @@ import sterlingGradient from '../assets/home-gradient.svg';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { ru } from '../i18n/ru';
 import platinumCoin from '../assets/sterling-platinum.webp';
-import sterlingMark from '../assets/sterling-glass.webp';
+import mirrorMark from '../assets/mirror-logo.webp';
 import './home.css';
 
 interface HomeProps {
@@ -21,9 +21,9 @@ export function Home({ onBuyStars, onOpenVpn }: HomeProps) {
       <header className="sterling-home__header">
         <div className="sterling-home__brand">
           <span className="sterling-home__mark">
-            <img src={sterlingMark} width="36" height="36" alt="" />
+            <img src={mirrorMark} width="36" height="36" alt="" />
           </span>
-          <span>{ru.home.brandName}</span>
+          <span>{ru.common.appName}</span>
         </div>
       </header>
 
@@ -41,11 +41,11 @@ export function Home({ onBuyStars, onOpenVpn }: HomeProps) {
             <filter id="coin-satin" colorInterpolationFilters="sRGB">
               <feGaussianBlur stdDeviation="3" />
               <feComposite in2="SourceGraphic" operator="arithmetic" k2=".36" k3=".64" />
-              <feColorMatrix type="saturate" values=".57" />
+              <feColorMatrix type="saturate" values="0" />
               <feComponentTransfer>
-                <feFuncR type="table" tableValues="0 .2 .29 .36 .43 .5 .58 .69 .79" />
-                <feFuncG type="table" tableValues="0 .2 .29 .36 .43 .5 .58 .69 .79" />
-                <feFuncB type="table" tableValues="0 .2 .29 .36 .43 .5 .58 .69 .79" />
+                <feFuncR type="table" tableValues="0 .195 .305 .39 .47 .55 .65 .765 .90" />
+                <feFuncG type="table" tableValues="0 .19 .295 .38 .46 .535 .63 .738 .87" />
+                <feFuncB type="table" tableValues="0 .17 .27 .35 .426 .50 .59 .705 .84" />
               </feComponentTransfer>
             </filter>
           </defs>

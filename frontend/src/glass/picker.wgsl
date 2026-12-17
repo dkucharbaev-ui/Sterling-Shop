@@ -109,7 +109,7 @@ fn fragment(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
   let shine = pow(max(dot(normal, halfway), 0.0), 32.0);
   let ring = saturate(1.6 + d * lens.resolution.y);
   let rim = ring * (0.25 + 2.0 * fresnel) + 0.15 * pow(grazing, 3.0);
-  let tint = mix(refracted, vec3f(0.60, 0.77, 1.0), 0.34 - lens.lift * 0.12);
+  let tint = mix(refracted, vec3f(0.91, 0.88, 0.84), 0.34 - lens.lift * 0.12);
   let color = tint * (1.0 + 0.3 * fresnel) + rim + 0.11 * shine;
   return vec4f(min(color, vec3f(1.0)) * coverage, coverage);
 }

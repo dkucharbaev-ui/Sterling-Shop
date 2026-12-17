@@ -66,7 +66,7 @@ export function DockLens() {
           <feColorMatrix in="b" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
           <feBlend in="red" in2="green" mode="screen" result="rg" />
           <feBlend in="rg" in2="blue" mode="screen" result="glass" />
-          <feColorMatrix in="map" values="0 0 .8 0 0  0 0 .9 0 0  0 0 1 0 0  0 0 0 0 1" />
+          <feColorMatrix in="map" values="0 0 1 0 0  0 0 .965 0 0  0 0 .925 0 0  0 0 0 0 1" />
           <feBlend in2="glass" mode="screen" />
         </filter>
       )}

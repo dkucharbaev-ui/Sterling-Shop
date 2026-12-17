@@ -22,6 +22,13 @@ export function useTelegram() {
     const webapp = (window as any).Telegram?.WebApp;
     setReady(true);
     if (webapp) {
+      // Match the native bars to the WebView, including during overscroll.
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--shop-ink').trim();
+      if (ink) {
+        if (webapp.isVersionAtLeast?.('6.1')) webapp.setBackgroundColor?.(ink);
+        if (webapp.isVersionAtLeast?.('6.9')) webapp.setHeaderColor?.(ink);
+        if (webapp.isVersionAtLeast?.('7.10')) webapp.setBottomBarColor?.(ink);
+      }
       webapp.ready();
       if (!webapp.isFullscreen && !fullscreenRequested.current) {
         webapp.expand();

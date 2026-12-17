@@ -3,7 +3,59 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+  --shop-ink: #0d0d0b;
+  --shop-panel: #24231f;
+  --shop-line: #484742;
+  --shop-heading: #f9f5f1;
+  --shop-ivory-rgb: 231 225 218;
+  --shop-ivory: rgb(var(--shop-ivory-rgb));
+  --shop-secondary: #cec9c1;
+  --shop-muted: #b4b1a9;
+  --shop-success: #bbd0ae;
+  --shop-error-rgb: 243 180 161;
+  --shop-error: rgb(var(--shop-error-rgb));
+  background: var(--shop-ink);
+  color: var(--shop-heading);
+}
+
+::selection {
+  color: var(--shop-ink);
+  background: var(--shop-ivory);
+}
+
+/* Glisse resolves its material colours at each theme boundary, including portals. */
+[data-theme="dark"] {
+  --lg-foreground: var(--shop-heading);
+  --lg-muted: var(--shop-muted);
+  --lg-placeholder: var(--shop-muted);
+  --lg-fill: var(--shop-ivory);
+  --lg-ring: var(--shop-heading);
+  --lg-on: var(--shop-secondary);
+  --lg-field-glass: rgb(63 61 55 / 48%);
+  --lg-field-glass-active: rgb(96 92 85 / 66%);
+  --lg-field-outline: rgb(var(--shop-ivory-rgb) / 32%);
+  --lg-field-inner: rgb(249 245 241 / 16%);
+  --lg-field-shine: .42;
+  --lg-drop: rgb(9 8 4 / 25%);
+  --lg-glass: rgb(42 41 37 / 62%);
+  --lg-glass-active: rgb(72 70 65 / 65%);
+  --lg-surface: rgb(31 30 27 / 90%);
+  --lg-edge: rgb(var(--shop-ivory-rgb) / 12%);
+  --lg-separator: rgb(var(--shop-ivory-rgb) / 16%);
+  --lg-rail: rgb(var(--shop-ivory-rgb) / 22%);
+  --lg-segment-label: var(--shop-heading);
+  --lg-segment-thumb: #595650;
+  --lg-segment-lens: rgb(100 96 89 / 77%);
+  --lg-lens: rgb(var(--shop-ivory-rgb) / 8%);
+}
+
+.lg-button[data-variant="filled"]:not([data-destructive], [data-tint]) {
+  color: var(--shop-ink);
+}
+
+.lg-radio input:checked {
+  background-image: radial-gradient(circle, var(--shop-ink) 0 3.5px, transparent 4px);
 }
 
 body {
@@ -17,7 +69,7 @@ body {
   -webkit-touch-callout: none;
 }
 
-/* Telegram smooth theme transitions */
+/* Keep theme transitions subtle. */
 * {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -26,10 +78,10 @@ body {
 :root {
   --shop-lens-preblur: 1.5px;
   --shop-lens-rim:
-    radial-gradient(ellipse 20% 4px at 22% 0%, #fff5, transparent),
-    radial-gradient(ellipse 3px 22% at 100% 62%, #d2e7ff40, transparent),
-    radial-gradient(ellipse 16% 3px at 68% 100%, #dceaff36, transparent),
-    linear-gradient(135deg, #f8fbff47, #c0d8ff0a 40%, #97beff29 69%, #ffffff12);
+    radial-gradient(ellipse 20% 4px at 22% 0%, #f9f5f155, transparent),
+    radial-gradient(ellipse 3px 22% at 100% 62%, #f2e8da40, transparent),
+    radial-gradient(ellipse 16% 3px at 68% 100%, #e7e1da36, transparent),
+    linear-gradient(135deg, #f9f5f147, #e7e1da0a 40%, #d2c4b329 69%, #f9f5f112);
 }
 @media (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
   .lg-glass:is(.lg-button, .lg-input, .lg-tab-bar-glass, .sterling-purchase-surface, .vpn-controls) {

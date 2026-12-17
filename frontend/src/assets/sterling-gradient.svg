@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="900" viewBox="0 0 480 900" preserveAspectRatio="none">
   <defs>
     <radialGradient id="charcoal" cx=".55" cy=".95" r=".78">
-      <stop stop-color="#090909"/>
-      <stop offset=".62" stop-color="#030303"/>
-      <stop offset="1" stop-color="#000"/>
+      <stop stop-color="#201f1b"/>
+      <stop offset=".62" stop-color="#121210"/>
+      <stop offset="1" stop-color="#0d0d0b"/>
     </radialGradient>
   </defs>
   <rect width="480" height="900" fill="url(#charcoal)"/>

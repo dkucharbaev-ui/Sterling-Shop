@@ -10,8 +10,8 @@
   padding: 12px 16px;
   font-size: 16px;
   border-radius: 999px;
-  background: #101010;
-  color: white;
+  background: var(--shop-ink);
+  color: var(--shop-heading);
   font-weight: 650;
   text-shadow: 0 1px 3px #000;
   box-shadow: 0 6px 18px #0006;
@@ -84,7 +84,7 @@
 }
 
 .prism-button--compact svg { width: 16px; height: 16px; }
-.prism-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.prism-button:focus-visible { outline: 2px solid var(--shop-heading); outline-offset: 3px; }
 .prism-button:disabled { opacity: .48; cursor: not-allowed; }
 .prism-button:enabled:active { transform: scale(.98); }
 
@@ -93,7 +93,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .prism-button { background: #333; box-shadow: inset 0 0 0 1px white; }
+  .prism-button { background: var(--shop-panel); box-shadow: inset 0 0 0 1px white; }
   .prism-button__lens { display: none; }
 }
 

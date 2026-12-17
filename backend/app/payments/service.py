@@ -37,7 +37,7 @@ class PaymentService:
         Returns (invoice_id, payment_url).
         """
         provider = get_payment_provider(order.payment_provider)
-        desc = f"Заказ #{order.order_number} в Sterling Shop"
+        desc = f"Заказ #{order.order_number} в Mirror Shop"
 
         result = await provider.create_invoice(
             order_id=str(order.id),

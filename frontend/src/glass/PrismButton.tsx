@@ -11,7 +11,7 @@ type PrismButtonProps = ComponentPropsWithoutRef<'button'> & {
 export function PrismButton({
   children, className = '', compact = false, fluid = false, loading = false, disabled, ...props
 }: PrismButtonProps) {
-  // Repeated plan and order actions use the static lens to avoid one GPU device per row.
+  // Repeated order actions use the static lens to avoid one GPU device per row.
   const lens = useGlassLens<HTMLSpanElement>(!compact, fluid ? 'fluid' : 'prism');
   return (
     <button

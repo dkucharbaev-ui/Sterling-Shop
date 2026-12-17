@@ -1,15 +1,12 @@
 .sterling-shell {
-  --sterling-black: #000;
-  --sterling-ice: #fff;
-  --sterling-white: #e5e5e5;
   --sterling-inline: clamp(20px, 6vw, 36px);
   --sterling-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
   --sterling-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
   min-height: 100vh;
   min-height: 100dvh;
-  color: var(--sterling-ice);
+  color: var(--shop-heading);
   color-scheme: dark;
-  background: radial-gradient(ellipse at 50% 45%, #101010, var(--sterling-black) 72%);
+  background: radial-gradient(ellipse at 50% 45%, #191815, var(--shop-ink) 72%);
 }
 
 .sterling-home {
@@ -33,7 +30,7 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background: var(--sterling-black);
+  background: var(--shop-ink);
 }
 
 .sterling-home__gradient {
@@ -73,7 +70,7 @@
   aspect-ratio: 1;
   background: url('../assets/sterling-platinum.webp') center / contain no-repeat;
   opacity: .145;
-  filter: blur(1px);
+  filter: grayscale(1) sepia(.18) blur(1px);
 }
 
 .sterling-home__art::before {
@@ -89,7 +86,7 @@
 
 .sterling-home__header {
   margin-inline-start: calc(20px - var(--sterling-inline));
-  color: var(--sterling-ice);
+  color: var(--shop-heading);
 }
 
 .sterling-home__brand {
@@ -106,9 +103,9 @@
   width: 36px;
   height: 36px;
   overflow: hidden;
-  border: 1px solid #ffffff30;
+  border: 1px solid #e7e1da30;
   border-radius: 10px;
-  background: #111;
+  background: var(--shop-ink);
 }
 
 .sterling-home__mark img {
@@ -121,7 +118,7 @@
 
 .sterling-home__intro {
   margin-top: clamp(30px, 6.4vh, 68px);
-  color: var(--sterling-ice);
+  color: var(--shop-heading);
 }
 
 .sterling-home__intro h1 {
@@ -135,7 +132,7 @@
 
 .sterling-home__intro p {
   margin: 7px 0 0;
-  color: var(--sterling-white);
+  color: var(--shop-ivory);
   font-size: 14px;
   font-style: italic;
   font-weight: 400;
@@ -157,7 +154,7 @@
   margin-inline: calc(8px - var(--sterling-inline));
   white-space: nowrap;
   margin-top: 12px;
-  color: var(--sterling-ice);
+  color: var(--shop-heading);
   font-size: clamp(9px, 2.95vw, 12px);
 }
 
@@ -166,7 +163,7 @@
   line-height: 16px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: #cccccca6;
+  text-decoration-color: #cec9c1a6;
 }
 
 @keyframes sterling-home-fade-up {
@@ -205,19 +202,19 @@
 }
 
 .sterling-home__buy {
-  color: #141414;
-  background: #f2f2f2;
+  color: var(--shop-ink);
+  background: var(--shop-ivory);
   box-shadow: 0 4px 16px #0003;
 }
 
-.sterling-home__buy:active { background: #dbdbdb; }
-.sterling-home__buy:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.sterling-home__buy:active { background: var(--shop-secondary); }
+.sterling-home__buy:focus-visible { outline: 2px solid var(--shop-heading); outline-offset: 3px; }
 
 .sterling-home__actions .prism-button__lens { opacity: .82; }
 
 .sterling-home__actions .prism-button:enabled:active {
   transform: none;
-  background: #222;
+  background: var(--shop-panel);
 }
 
 .sterling-home__actions .prism-button:active .prism-button__lens {
@@ -258,7 +255,7 @@
 
 @media (min-width: 540px) {
   .sterling-home__scene {
-    border-inline: 1px solid #ffffff20;
+    border-inline: 1px solid #e7e1da20;
   }
 }
 
@@ -306,7 +303,7 @@
 
 @media (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
   .sterling-bottom-nav[data-lifted] {
-    --lg-lens: rgb(224 224 224 / 62%);
+    --lg-lens: rgb(var(--shop-ivory-rgb) / 62%);
   }
 
   .sterling-bottom-nav .lg-tab-lens {

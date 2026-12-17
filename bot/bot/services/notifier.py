@@ -19,7 +19,7 @@ async def notify_customer_order_completed(
     )
     if tx_hash:
         msg += f"Хеш транзакции TON: <code>{tx_hash}</code>\n"
-    msg += "\nСпасибо за покупку в Psycho Stars! ⭐"
+    msg += "\nСпасибо за покупку в Mirror Shop! ⭐"
 
     try:
         await bot.send_message(chat_id=user_id, text=msg, parse_mode="HTML")

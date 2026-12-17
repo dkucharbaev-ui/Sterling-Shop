@@ -2,6 +2,7 @@ import sterlingGradient from './assets/sterling-gradient.svg';
 import { Button, SegmentedControl, TabBar } from 'glisse';
 import { useState, useEffect } from 'react';
 import { useTelegram } from './hooks/useTelegram';
+import { ru } from './i18n/ru';
 import { api } from './api/client';
 import { Category, Product, User } from './types';
 import { StarsCalculator } from './pages/StarsCalculator';
@@ -189,7 +190,7 @@ export default function App() {
             <img src={bannerImage} alt="" />
             <div className="sterling-channel__copy">
               <h2>Дарим подарки<br />за отзывы</h2>
-              <Button onClick={() => openLink('https://t.me/PsychoSupport?text=' + encodeURIComponent('Хочу оставить отзыв о Sterling Shop.'))}>
+              <Button onClick={() => openLink('https://t.me/PsychoSupport?text=' + encodeURIComponent(`Хочу оставить отзыв о ${ru.common.appName}.`))}>
                 Оставить отзыв <ArrowUpRight size={14} />
               </Button>
             </div>
