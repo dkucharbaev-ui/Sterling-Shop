@@ -4,11 +4,13 @@ import re
 import os
 import sys
 from pathlib import Path
+from weakref import WeakKeyDictionary
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
 
 from aiogram import Bot, Dispatcher, Router, types, F
 from aiogram.enums import ChatType, ParseMode
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import CommandStart, Command, StateFilter
 from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from aiogram.client.default import DefaultBotProperties
@@ -21,9 +23,9 @@ from pydantic import HttpUrl, ValidationError
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-BOT_USERNAME = os.getenv("BOT_USERNAME", "SterlingStarBot")
+DEFAULT_MINI_APP_URL = "https://sterling-shop.vercel.app/"
 ADMIN_IDS = [int(i.strip()) for i in os.getenv("ADMIN_IDS", "").split(",") if i.strip().isdigit()]
-BOT_VERSION = "2.2.0"  # Для отслеживания деплоев
+BOT_VERSION = "2.2.1"  # Для отслеживания деплоев
 
 logging.basicConfig(
     level=logging.INFO,
@@ -38,7 +40,8 @@ fallback_router = Router()
 
 TERMS_URL = "https://telegra.ph/Polzovatelskoe-soglashenie-11-17-65"
 PRIVACY_URL = "https://telegra.ph/Politiki-konfidencialnosti-11-17"
-WELCOME_ANIMATION = Path(__file__).resolve().parent / "assets" / "mirror-start.mp4"
+WELCOME_ANIMATION = Path(__file__).resolve().parent / "assets" / "mirror-start.gif"
+_welcome_file_ids: WeakKeyDictionary[Bot, str] = WeakKeyDictionary()
 WELCOME_CAPTION = (
     "Ну что, сравним? 👀\n\n"
     "Открывай Mirror Shop и смотри, сколько стоят привычные тебе Stars, Premium и VPN.\n\n"
@@ -46,19 +49,24 @@ WELCOME_CAPTION = (
 )
 
 
-def welcome_button(chat_type: str) -> InlineKeyboardButton:
+async def welcome_button(message: types.Message) -> InlineKeyboardButton:
     text = "Открыть мини-приложение"
-    url = os.getenv("MINI_APP_URL", "").strip()
-    if chat_type == ChatType.PRIVATE and url:
-        try:
-            app = HttpUrl(url)
-        except ValidationError:
-            logger.warning("Некорректный MINI_APP_URL, использую ссылку Telegram")
-        else:
-            if app.scheme == "https" and app.host not in {"localhost", "127.0.0.1", "store.example.com"}:
-                return InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url))
+    if message.chat.type != ChatType.PRIVATE:
+        me = await message.bot.me()
+        return InlineKeyboardButton(text=text, url=f"https://t.me/{me.username}?startapp")
 
-    return InlineKeyboardButton(text=text, url=f"https://t.me/{BOT_USERNAME.lstrip('@')}?startapp")
+    url = os.getenv("MINI_APP_URL", "").strip() or DEFAULT_MINI_APP_URL
+    try:
+        app = HttpUrl(url)
+    except ValidationError:
+        logger.warning("Некорректный MINI_APP_URL, открываю Mirror Shop")
+        url = DEFAULT_MINI_APP_URL
+    else:
+        if app.scheme != "https" or app.host in {
+            "localhost", "127.0.0.1", "store.example.com", "t.me", "telegram.me"
+        }:
+            url = DEFAULT_MINI_APP_URL
+    return InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url))
 
 
 def legal_buttons() -> list[InlineKeyboardButton]:
@@ -98,14 +106,29 @@ async def cmd_start(message: types.Message, state: FSMContext):
         )
         return
 
-    await message.answer_animation(
-        animation=FSInputFile(WELCOME_ANIMATION),
+    options = dict(
+        width=960,
+        height=540,
+        duration=6,
         caption=WELCOME_CAPTION,
         reply_markup=InlineKeyboardMarkup(
-            inline_keyboard=[[welcome_button(message.chat.type)], legal_buttons()]
+            inline_keyboard=[[await welcome_button(message)], legal_buttons()]
         ),
         parse_mode=None,
     )
+    cached = _welcome_file_ids.get(message.bot)
+    if cached:
+        try:
+            await message.answer_animation(animation=cached, **options)
+            return
+        except TelegramBadRequest as exc:
+            if "file" not in exc.message.lower():
+                raise
+            _welcome_file_ids.pop(message.bot, None)
+
+    sent = await message.answer_animation(animation=FSInputFile(WELCOME_ANIMATION), **options)
+    if sent.animation:
+        _welcome_file_ids[message.bot] = sent.animation.file_id
 
 
 # ── Команда /cancel ──
@@ -266,6 +289,12 @@ async def fallback_unknown_text(message: types.Message):
     )
 
 
+async def wait_for_previous_poller():
+    # Allow Railway to retire the previous container and its 20-second long poll.
+    if os.getenv("RAILWAY_DEPLOYMENT_ID"):
+        await asyncio.sleep(30)
+
+
 async def main():
     if not BOT_TOKEN:
         logger.error("BOT_TOKEN не задан!")
@@ -296,7 +325,8 @@ async def main():
 
     # 3. Сброс зависших вебхуков
     await bot.delete_webhook(drop_pending_updates=True)
-    me = await bot.get_me()
+    await wait_for_previous_poller()
+    me = await bot.me()
     logger.info(f"Бот запущен: @{me.username} (ID: {me.id}), версия {BOT_VERSION}")
 
     try:

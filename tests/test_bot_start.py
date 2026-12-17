@@ -4,8 +4,8 @@ from aiogram.dispatcher.event.bases import UNHANDLED
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.base import StorageKey
 from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.methods import SendAnimation, SendMessage
-from aiogram.types import Message
+from aiogram.methods import GetMe, SendAnimation, SendMessage
+from aiogram.types import Message, User
 
 from bot.bot import main
 from bot.bot.handlers.catalog import router as catalog_router
@@ -16,15 +16,22 @@ pytestmark = pytest.mark.asyncio
 APP_URL = "https://shop.example.org/app?lang=ru"
 
 
-async def send_start(monkeypatch, text="/start", chat="private", step=None):
+async def send_start(monkeypatch, text="/start", chat="private", step=None, bot=None):
     sent = []
 
     async def record(bot, method, **kwargs):
+        if isinstance(method, GetMe):
+            return User(id=bot.id, is_bot=True, first_name="Mirror Shop", username="Ska1LStarsBot")
         sent.append(method)
+        if isinstance(method, SendAnimation):
+            return Message.model_validate({
+                "message_id": 2, "date": 1700000000, "chat": {"id": 42, "type": chat},
+                "animation": {"file_id": "welcome-id", "file_unique_id": "welcome",
+                              "width": 960, "height": 540, "duration": 6},
+            })
 
-    bot = Bot("123456:test")
+    bot = bot or Bot("123456:test")
     monkeypatch.setattr(bot.session, "make_request", record)
-    monkeypatch.setattr(main, "BOT_USERNAME", "@TestShopBot")
     message = Message.model_validate({
         "message_id": 1, "date": 1700000000, "text": text,
         "chat": {"id": 42, "type": chat},
@@ -47,9 +54,13 @@ async def test_start_opens_shop_even_during_checkout(monkeypatch, step):
     monkeypatch.setenv("MINI_APP_URL", APP_URL)
     reply, state = await send_start(monkeypatch, step=step)
     assert isinstance(reply, SendAnimation)
-    assert reply.animation.path.name == "mirror-start.mp4"
+    assert reply.animation.path.name == "mirror-start.gif"
     with reply.animation.path.open("rb") as stream:
-        assert stream.read(8)[4:] == b"ftyp"
+        assert stream.read(6) == b"GIF89a"
+        assert int.from_bytes(stream.read(2), "little") == reply.width == 960
+        assert int.from_bytes(stream.read(2), "little") == reply.height == 540
+        assert b"NETSCAPE2.0\x03\x01\x00\x00" in stream.read(1024)
+    assert reply.duration == 6
     assert await state.get_state() is None
     assert reply.caption == (
         "Ну что, сравним? 👀\n\n"
@@ -62,15 +73,27 @@ async def test_start_opens_shop_even_during_checkout(monkeypatch, step):
     assert (terms.url, privacy.url) == (main.TERMS_URL, main.PRIVACY_URL)
 
 
-@pytest.mark.parametrize("chat,url", [
-    ("group", APP_URL), ("private", ""), ("private", "http://localhost:5173"),
-    ("private", "https://store.example.com"),
+@pytest.mark.parametrize("url", [
+    None, "", "http://localhost:5173", "https://store.example.com",
+    "https://t.me/AnotherBot?startapp", "not a URL",
 ])
-async def test_start_uses_telegram_link_when_web_app_unavailable(monkeypatch, chat, url):
-    monkeypatch.setenv("MINI_APP_URL", url)
-    reply, _ = await send_start(monkeypatch, chat=chat)
+async def test_private_start_opens_mirror_shop_directly(monkeypatch, url):
+    if url is None:
+        monkeypatch.delenv("MINI_APP_URL", raising=False)
+    else:
+        monkeypatch.setenv("MINI_APP_URL", url)
+    reply, _ = await send_start(monkeypatch)
     button = reply.reply_markup.inline_keyboard[0][0]
-    assert button.url == "https://t.me/TestShopBot?startapp"
+    assert button.web_app is not None
+    assert button.web_app.url == "https://sterling-shop.vercel.app/"
+    assert button.url is None
+
+
+async def test_group_start_uses_mirror_bot(monkeypatch):
+    monkeypatch.setenv("MINI_APP_URL", APP_URL)
+    reply, _ = await send_start(monkeypatch, chat="group")
+    button = reply.reply_markup.inline_keyboard[0][0]
+    assert button.url == "https://t.me/Ska1LStarsBot?startapp"
     assert button.web_app is None
 
 
@@ -79,3 +102,25 @@ async def test_vpn_start_keeps_device_and_selected_plan(monkeypatch):
     assert isinstance(reply, SendMessage)
     assert (await state.get_data())["vpn_device"] == "iPhone / iPad"
     assert reply.reply_markup.inline_keyboard[0][0].callback_data == "prod:vpn-6m"
+
+
+async def test_repeat_start_reuses_telegram_animation_for_this_bot(monkeypatch):
+    bot = Bot("123456:test")
+    first, _ = await send_start(monkeypatch, bot=bot)
+    again, _ = await send_start(monkeypatch, bot=bot)
+    assert first.animation.path.name == "mirror-start.gif"
+    assert again.animation == "welcome-id"
+    assert (again.caption, again.reply_markup) == (first.caption, first.reply_markup)
+
+
+async def test_railway_handoff_waits_for_previous_poll(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    sleep = AsyncMock()
+    monkeypatch.setattr(main.asyncio, "sleep", sleep)
+    monkeypatch.delenv("RAILWAY_DEPLOYMENT_ID", raising=False)
+    await main.wait_for_previous_poller()
+    sleep.assert_not_awaited()
+    monkeypatch.setenv("RAILWAY_DEPLOYMENT_ID", "test-deploy")
+    await main.wait_for_previous_poller()
+    sleep.assert_awaited_once_with(30)

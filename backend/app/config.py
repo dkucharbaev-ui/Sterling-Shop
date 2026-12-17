@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # Telegram Bot
     BOT_TOKEN: str = "1234567890:TEST_BOT_TOKEN_DEVELOPMENT"
-    BOT_USERNAME: str = "PsychoStarsBot"
+    BOT_USERNAME: str = "Ska1LStarsBot"
     MINI_APP_URL: str = "https://localhost"
     ADMIN_IDS_RAW: str = Field(default="", alias="ADMIN_IDS")
 
