@@ -1,26 +1,29 @@
 import asyncio
 import logging
+import re
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
 
 from aiogram import Bot, Dispatcher, Router, types, F
-from aiogram.enums import ParseMode
+from aiogram.enums import ChatType, ParseMode
 from aiogram.filters import CommandStart, Command, StateFilter
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.fsm.context import FSMContext
 from dotenv import load_dotenv
+from pydantic import HttpUrl, ValidationError
 
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 BOT_USERNAME = os.getenv("BOT_USERNAME", "SterlingStarBot")
 ADMIN_IDS = [int(i.strip()) for i in os.getenv("ADMIN_IDS", "").split(",") if i.strip().isdigit()]
-BOT_VERSION = "2.1.0"  # Для отслеживания деплоев
+BOT_VERSION = "2.2.0"  # Для отслеживания деплоев
 
 logging.basicConfig(
     level=logging.INFO,
@@ -35,6 +38,34 @@ fallback_router = Router()
 
 TERMS_URL = "https://telegra.ph/Polzovatelskoe-soglashenie-11-17-65"
 PRIVACY_URL = "https://telegra.ph/Politiki-konfidencialnosti-11-17"
+WELCOME_ANIMATION = Path(__file__).resolve().parent / "assets" / "mirror-start.mp4"
+WELCOME_CAPTION = (
+    "Ну что, сравним? 👀\n\n"
+    "Открывай Mirror Shop и смотри, сколько стоят привычные тебе Stars, Premium и VPN.\n\n"
+    "Возможно, в следующий раз ты уже знаешь, куда зайти."
+)
+
+
+def welcome_button(chat_type: str) -> InlineKeyboardButton:
+    text = "Открыть мини-приложение"
+    url = os.getenv("MINI_APP_URL", "").strip()
+    if chat_type == ChatType.PRIVATE and url:
+        try:
+            app = HttpUrl(url)
+        except ValidationError:
+            logger.warning("Некорректный MINI_APP_URL, использую ссылку Telegram")
+        else:
+            if app.scheme == "https" and app.host not in {"localhost", "127.0.0.1", "store.example.com"}:
+                return InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url))
+
+    return InlineKeyboardButton(text=text, url=f"https://t.me/{BOT_USERNAME.lstrip('@')}?startapp")
+
+
+def legal_buttons() -> list[InlineKeyboardButton]:
+    return [
+        InlineKeyboardButton(text="📄 Соглашение", url=TERMS_URL),
+        InlineKeyboardButton(text="🔒 Конфиденциальность", url=PRIVACY_URL),
+    ]
 
 
 def main_menu_kb() -> InlineKeyboardMarkup:
@@ -44,10 +75,7 @@ def main_menu_kb() -> InlineKeyboardMarkup:
             [InlineKeyboardButton(text="📋 Мои заказы", callback_data="my_orders")],
             [InlineKeyboardButton(text="ℹ️ Помощь и тарифы", callback_data="help")],
             [InlineKeyboardButton(text="💬 Поддержка", url="tg://user?id=5996360364")],
-            [
-                InlineKeyboardButton(text="📄 Соглашение", url=TERMS_URL),
-                InlineKeyboardButton(text="🔒 Конфиденциальность", url=PRIVACY_URL),
-            ],
+            legal_buttons(),
         ]
     )
 
@@ -56,20 +84,27 @@ def main_menu_kb() -> InlineKeyboardMarkup:
 @menu_router.message(CommandStart())
 async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
-    name = message.from_user.first_name if message.from_user else "друг"
-    await message.answer(
-        f"👋 Привет, <b>{name}</b>!\n\n"
-        f"Добро пожаловать в <b>Sterling Shop</b> — быстрый и безопасный <b>VPN</b> для всех ваших устройств.\n\n"
-        f"⚡ <b>Скорость:</b> безлимитный трафик, YouTube 4K, соцсети\n"
-        f"🔒 <b>Приватность:</b> надёжное шифрование, без ведения логов\n"
-        f"📱 <b>Совместимость:</b> iOS, Android, Windows, macOS, Smart TV\n"
-        f"💳 <b>Оплата:</b> Карты РФ, СБП (Lava Pay) и Криптовалюта (CryptoBot)\n\n"
-        f"Используя бота, вы принимаете <a href='{TERMS_URL}'>Пользовательское соглашение</a> "
-        f"и <a href='{PRIVACY_URL}'>Политику конфиденциальности</a>.\n\n"
-        f"Нажмите кнопку ниже, чтобы выбрать тариф 👇",
-        reply_markup=main_menu_kb(),
-        parse_mode=ParseMode.HTML,
-        disable_web_page_preview=True,
+    vpn = re.fullmatch(r"/start(?:@\w+)? vpn_(1|3|6|12)_(ios|android|windows|macos|tv)", message.text or "")
+    if vpn:
+        months, device = vpn.groups()
+        devices = {"ios": "iPhone / iPad", "android": "Android", "windows": "Windows",
+                   "macos": "macOS", "tv": "Smart TV"}
+        await state.update_data(vpn_device=devices[device])
+        await message.answer(
+            f"Ваш VPN · {months} мес. · {devices[device]}",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(text="Перейти к оформлению", callback_data=f"prod:vpn-{months}m")
+            ]]),
+        )
+        return
+
+    await message.answer_animation(
+        animation=FSInputFile(WELCOME_ANIMATION),
+        caption=WELCOME_CAPTION,
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[[welcome_button(message.chat.type)], legal_buttons()]
+        ),
+        parse_mode=None,
     )
 
 
@@ -114,10 +149,7 @@ async def cb_help(cb: types.CallbackQuery):
         f"🔒 <a href='{PRIVACY_URL}'>Политика конфиденциальности</a>",
         reply_markup=InlineKeyboardMarkup(
             inline_keyboard=[
-                [
-                    InlineKeyboardButton(text="📄 Соглашение", url=TERMS_URL),
-                    InlineKeyboardButton(text="🔒 Конфиденциальность", url=PRIVACY_URL),
-                ],
+                legal_buttons(),
                 [InlineKeyboardButton(text="🛡 Оформить VPN", callback_data="catalog")],
                 [InlineKeyboardButton(text="⬅️ Главное меню", callback_data="main_menu")],
             ]

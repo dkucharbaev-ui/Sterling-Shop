@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from aiogram import Router, types, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from aiogram.filters import Command
+from aiogram.filters import Command, CommandStart
 
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "backend"))
@@ -270,6 +270,7 @@ async def select_product(cb: types.CallbackQuery, state: FSMContext):
         price = calc_product_price(product, product.default_quantity)
         meta = product.metadata_json or {}
         months = meta.get("months", product.default_quantity)
+        device = (await state.get_data()).get("vpn_device", "Android, iOS, Windows, Mac")
         await state.update_data(quantity=product.default_quantity, price=str(price))
         rows = []
         if cb.from_user.username:
@@ -283,7 +284,7 @@ async def select_product(cb: types.CallbackQuery, state: FSMContext):
             f"🛡 <b>{pname}</b>\n"
             f"⏱ Срок: <b>{months} мес.</b>\n"
             f"💰 Стоимость: <b>{price}₽</b>\n"
-            f"📱 Устройства: <b>Все (Android, iOS, Windows, Mac)</b>\n"
+            f"📱 Устройство: <b>{device}</b>\n"
             f"🌍 Трафик: <b>Безлимит</b>\n\n"
             f"👤 Введите ваш <b>@username</b> (или нажмите кнопку ниже).\n"
             f"<i>VPN-ключ и инструкция будут отправлены вам после оплаты.</i>",
@@ -341,7 +342,7 @@ async def quick_star_qty_cb(cb: types.CallbackQuery, state: FSMContext):
 
 
 # ── Ввод количества звёзд сообщением ──
-@router.message(OrderFlow.entering_quantity)
+@router.message(OrderFlow.entering_quantity, ~CommandStart())
 async def enter_quantity_message(msg: types.Message, state: FSMContext):
     text = (msg.text or "").strip()
     if text.startswith("/"):
@@ -403,7 +404,7 @@ async def recipient_from_button_cb(cb: types.CallbackQuery, state: FSMContext):
 
 
 # ── Ввод получателя текстом ──
-@router.message(OrderFlow.entering_recipient)
+@router.message(OrderFlow.entering_recipient, ~CommandStart())
 async def enter_recipient_message(msg: types.Message, state: FSMContext):
     text = (msg.text or "").strip()
     if text.startswith("/"):
