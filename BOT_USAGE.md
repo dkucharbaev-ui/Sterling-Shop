@@ -4,11 +4,11 @@
 
 До первого запуска бота обложка задаётся отдельно. В [@BotFather](https://t.me/BotFather) откройте `/mybots` → нужный бот → Edit Bot → Edit Description Picture и загрузите анимацию Mirror Shop. Текст описания задаётся через Edit Description. Эти настройки не меняются при деплое.
 
-По команде `/start` бот отправляет [зацикленный GIF Mirror Shop, 960×540](bot/bot/assets/mirror-start.gif) через `sendAnimation` с подписью «Ну что, сравним? 👀». Под роликом расположены кнопка «Открыть мини-приложение» и ссылки на соглашение и политику конфиденциальности.
-В личном чате кнопка открывает Mini App по адресу `https://sterling-shop.vercel.app/`. Для другого домена задайте публичный HTTPS-адрес фронтенда в `MINI_APP_URL`. Автовоспроизведение GIF зависит от настроек Telegram.
+По команде `/start` бот отправляет [анимацию Mirror Shop в формате MP4 без звука, 1920×1080, 29,97 кадра/с](bot/bot/assets/mirror-start-1080p.mp4) через `sendAnimation` с подписью «Ну что, сравним? 👀». Под роликом расположены кнопка «Открыть мини-приложение» и ссылки на соглашение и политику конфиденциальности.
+В личном чате кнопка открывает Mini App по адресу `https://sterling-shop.vercel.app/`. Для другого домена задайте публичный HTTPS-адрес фронтенда в `MINI_APP_URL`. Автовоспроизведение анимации зависит от настроек Telegram.
 В группах кнопка ведёт на `https://t.me/Ska1LStarsBot?startapp` по умолчанию. Для этого способа настройте Main Mini App в BotFather.
 
-Локальный исходник обложки до запуска находится в `brand/telegram/motion/cover.mm`. Для пересборки обложки на macOS с Command Line Tools, шрифтом Piala, FFmpeg с libx264 и gifski запустите `brand/telegram/motion/render.sh` из корня проекта. Скрипт сохраняет приветственный ролик `mirror-start.gif` без изменений.
+Локальный исходник обложки до запуска находится в `brand/telegram/motion/cover.mm`. Для пересборки обложки на macOS с Command Line Tools, шрифтом Piala, FFmpeg с libx264 и gifski запустите `brand/telegram/motion/render.sh` из корня проекта. Скрипт сохраняет приветственный ролик `mirror-start-1080p.mp4` без изменений.
 
 ---
 
