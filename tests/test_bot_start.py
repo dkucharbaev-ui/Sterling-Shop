@@ -16,6 +16,11 @@ pytestmark = pytest.mark.asyncio
 APP_URL = "https://shop.example.org/app?lang=ru"
 
 
+@pytest.fixture(autouse=True)
+def clear_welcome_cache():
+    main._welcome_file_ids.clear()
+
+
 async def send_start(monkeypatch, text="/start", chat="private", step=None, bot=None):
     sent = []
 
@@ -27,7 +32,7 @@ async def send_start(monkeypatch, text="/start", chat="private", step=None, bot=
             return Message.model_validate({
                 "message_id": 2, "date": 1700000000, "chat": {"id": 42, "type": chat},
                 "animation": {"file_id": "welcome-id", "file_unique_id": "welcome",
-                              "width": 960, "height": 540, "duration": 6},
+                              "width": 1920, "height": 1080, "duration": 6},
             })
 
     bot = bot or Bot("123456:test")
@@ -54,12 +59,12 @@ async def test_start_opens_shop_even_during_checkout(monkeypatch, step):
     monkeypatch.setenv("MINI_APP_URL", APP_URL)
     reply, state = await send_start(monkeypatch, step=step)
     assert isinstance(reply, SendAnimation)
-    assert reply.animation.path.name == "mirror-start.gif"
+    assert reply.animation.path.name == "mirror-start-1080p.mp4"
     with reply.animation.path.open("rb") as stream:
-        assert stream.read(6) == b"GIF89a"
-        assert int.from_bytes(stream.read(2), "little") == reply.width == 960
-        assert int.from_bytes(stream.read(2), "little") == reply.height == 540
-        assert b"NETSCAPE2.0\x03\x01\x00\x00" in stream.read(1024)
+        header = stream.read(8192)
+        assert header[4:8] == b"ftyp"
+        assert b"avc1" in header
+    assert (reply.width, reply.height) == (1920, 1080)
     assert reply.duration == 6
     assert await state.get_state() is None
     assert reply.caption == (
@@ -108,7 +113,7 @@ async def test_repeat_start_reuses_telegram_animation_for_this_bot(monkeypatch):
     bot = Bot("123456:test")
     first, _ = await send_start(monkeypatch, bot=bot)
     again, _ = await send_start(monkeypatch, bot=bot)
-    assert first.animation.path.name == "mirror-start.gif"
+    assert first.animation.path.name == "mirror-start-1080p.mp4"
     assert again.animation == "welcome-id"
     assert (again.caption, again.reply_markup) == (first.caption, first.reply_markup)
 

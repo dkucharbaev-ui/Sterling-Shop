@@ -25,7 +25,7 @@ load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 DEFAULT_MINI_APP_URL = "https://sterling-shop.vercel.app/"
 ADMIN_IDS = [int(i.strip()) for i in os.getenv("ADMIN_IDS", "").split(",") if i.strip().isdigit()]
-BOT_VERSION = "2.2.1"  # Для отслеживания деплоев
+BOT_VERSION = "2.2.2"  # Для отслеживания деплоев
 
 logging.basicConfig(
     level=logging.INFO,
@@ -40,7 +40,7 @@ fallback_router = Router()
 
 TERMS_URL = "https://telegra.ph/Polzovatelskoe-soglashenie-11-17-65"
 PRIVACY_URL = "https://telegra.ph/Politiki-konfidencialnosti-11-17"
-WELCOME_ANIMATION = Path(__file__).resolve().parent / "assets" / "mirror-start.gif"
+WELCOME_ANIMATION = Path(__file__).resolve().parent / "assets" / "mirror-start-1080p.mp4"
 _welcome_file_ids: WeakKeyDictionary[Bot, str] = WeakKeyDictionary()
 WELCOME_CAPTION = (
     "Ну что, сравним? 👀\n\n"
@@ -107,8 +107,8 @@ async def cmd_start(message: types.Message, state: FSMContext):
         return
 
     options = dict(
-        width=960,
-        height=540,
+        width=1920,
+        height=1080,
         duration=6,
         caption=WELCOME_CAPTION,
         reply_markup=InlineKeyboardMarkup(
